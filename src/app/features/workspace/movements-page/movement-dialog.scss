@@ -1,0 +1,45 @@
+.direction-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.direction-tab {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.55rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--kora-border-strong);
+  border-radius: var(--kora-radius-md);
+  background: var(--kora-surface);
+  color: var(--kora-ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.direction-tab .material-symbols-outlined {
+  font-size: 1.05rem;
+}
+
+.direction-tab--active.direction-tab--in {
+  border-color: var(--kora-success-border);
+  background: var(--kora-success-soft);
+  color: var(--kora-success);
+}
+
+.direction-tab--active.direction-tab--out {
+  border-color: var(--kora-danger-border);
+  background: var(--kora-danger-soft);
+  color: var(--kora-danger);
+}
+
+.movement-form__hint {
+  margin: 0;
+  color: var(--kora-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}

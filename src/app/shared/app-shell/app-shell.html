@@ -1,0 +1,217 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="shell__sidenav"
+    [mode]="desktop() ? 'side' : 'over'"
+    [opened]="desktop() || menuOpen()"
+    [fixedInViewport]="!desktop()"
+    (closedStart)="menuOpen.set(false)"
+  >
+    <div class="side">
+      <a
+        class="side__brand"
+        routerLink="/app/dashboard"
+        aria-label="Kora dashboard"
+        (click)="onNavigate()"
+      >
+        <app-brand-mark [size]="34" />
+      </a>
+
+      @if (activeEnterprise(); as enterprise) {
+        <div class="side__company">
+          <label class="side__label" for="enterprise-switcher"
+            >Enterprise</label
+          >
+          <select
+            id="enterprise-switcher"
+            class="kora-select side__select"
+            [value]="workspace.activeEnterpriseId()"
+            (change)="onEnterpriseChange($event)"
+          >
+            @for (option of workspace.enterprises(); track option.id) {
+              <option [value]="option.id">{{ option.name }}</option>
+            }
+          </select>
+          <p class="side__meta">
+            <span class="kora-tag kora-tag--neutral">{{
+              enterprise.currency
+            }}</span>
+            <span>{{ workspace.stores().length }} stores</span>
+          </p>
+          <a
+            class="side__new"
+            routerLink="/app/enterprises/new"
+            (click)="onNavigate()"
+          >
+            <mat-icon fontSet="material-symbols-outlined"
+              >add_business</mat-icon
+            >
+            <span>New enterprise</span>
+          </a>
+        </div>
+      } @else {
+        <div class="side__company side__company--empty">
+          <p class="side__label">Enterprise</p>
+          <p class="side__empty-copy">
+            Create an enterprise to start managing stock.
+          </p>
+          <a
+            class="side__new"
+            routerLink="/app/enterprises/new"
+            (click)="onNavigate()"
+          >
+            <mat-icon fontSet="material-symbols-outlined"
+              >add_business</mat-icon
+            >
+            <span>Create enterprise</span>
+          </a>
+        </div>
+      }
+
+      <nav class="side__nav" aria-label="Workspace">
+        @for (item of navItems; track item.path) {
+          <a
+            class="side__link"
+            [routerLink]="item.path"
+            routerLinkActive="side__link--active"
+            #rla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            (click)="onNavigate()"
+          >
+            <mat-icon fontSet="material-symbols-outlined">
+              {{ item.icon }}
+            </mat-icon>
+            <span>{{ item.label }}</span>
+            @if (badgeCount(item) > 0) {
+              <span class="side__badge">{{ badgeCount(item) }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      <div class="side__user">
+        <a
+          class="side__identity"
+          routerLink="/app/settings"
+          (click)="onNavigate()"
+        >
+          <span class="side__avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="side__identity-text">
+            <strong>{{ user()?.name }}</strong>
+            <small>{{ user()?.email }}</small>
+          </span>
+        </a>
+
+        <button
+          class="side__signout"
+          type="button"
+          (click)="signOut()"
+          [disabled]="signingOut()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+          <span>{{ signingOut() ? "Signing out…" : "Sign out" }}</span>
+        </button>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell__content">
+    <header class="topbar">
+      <button
+        class="topbar__menu"
+        type="button"
+        (click)="openMenu()"
+        aria-label="Open navigation"
+      >
+        <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+      </button>
+
+      <span class="topbar__brand" aria-hidden="true">
+        <app-brand-mark [size]="28" [showName]="false" />
+      </span>
+
+      @if (activeEnterprise(); as enterprise) {
+        <div class="topbar__context">
+          <span class="topbar__enterprise">{{ enterprise.name }}</span>
+          <span class="topbar__meta">
+            {{ enterprise.currency }} · {{ workspace.stores().length }} stores
+          </span>
+        </div>
+      } @else {
+        <div class="topbar__context">
+          <span class="topbar__enterprise">No enterprise yet</span>
+          <span class="topbar__meta">Create one to begin</span>
+        </div>
+      }
+
+      <div class="topbar__right">
+        @if (workspace.loading()) {
+          <span class="topbar__loading" role="status">Syncing…</span>
+        }
+        <a
+          class="topbar__avatar"
+          routerLink="/app/settings"
+          [attr.aria-label]="
+            'Account settings for ' + (user()?.name ?? 'this account')
+          "
+        >
+          {{ initials() }}
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content" class="shell__main" tabindex="-1">
+      @if (workspace.error(); as errorText) {
+        <div
+          class="status-banner status-banner--error shell__error"
+          role="alert"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
+          <span>{{ errorText }}</span>
+          <button
+            type="button"
+            class="shell__retry"
+            (click)="workspace.refresh()"
+          >
+            Retry
+          </button>
+        </div>
+      }
+
+      <router-outlet />
+    </main>
+
+    <nav class="bottom-nav" aria-label="Quick navigation">
+      @for (item of bottomNav; track item.path) {
+        <a
+          class="bottom-nav__link"
+          [routerLink]="item.path"
+          routerLinkActive="bottom-nav__link--active"
+          #mobileRla="routerLinkActive"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [attr.aria-current]="mobileRla.isActive ? 'page' : null"
+        >
+          <mat-icon fontSet="material-symbols-outlined">{{
+            item.icon
+          }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+
+      <button
+        class="bottom-nav__link"
+        type="button"
+        (click)="openMenu()"
+        aria-label="More navigation"
+      >
+        <mat-icon fontSet="material-symbols-outlined">more_horiz</mat-icon>
+        <span>More</span>
+      </button>
+    </nav>
+  </mat-sidenav-content>
+</mat-sidenav-container>

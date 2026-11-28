@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.onboarding__card {
+  max-width: 52rem;
+}
+
+.onboarding__section h2 {
+  font-size: 1.03rem;
+  font-weight: 600;
+}
+
+.onboarding__section p {
+  margin-top: 0.15rem;
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+}
+
+.onboarding__fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+
+.onboarding__currency-input {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.onboarding__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.onboarding__chip--active {
+  border-color: var(--kora-primary);
+  background: var(--kora-primary);
+  color: #ffffff;
+}
+
+.onboarding__divider {
+  width: 100%;
+  margin: 0.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--kora-border);
+}
+
+.onboarding__stores {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.onboarding__store {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-md);
+  background: var(--kora-surface-subtle);
+}
+
+.onboarding__store-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.onboarding__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}

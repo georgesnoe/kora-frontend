@@ -1,0 +1,307 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Catalogue</p>
+      <h1>Products &amp; variants</h1>
+      <p class="kora-lede">
+        Manage products, SKUs, and per-store stock lines for
+        <strong>{{ workspace.activeEnterprise()?.name || "your workspace" }}</strong
+        >. Open stock lines or record movements inline.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="openCategories()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">category</mat-icon>
+          <span>Categories</span>
+        </button>
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="openStockDialog()"
+          [disabled]="workspace.variants().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add_box</mat-icon>
+          <span>Open stock</span>
+        </button>
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openProductDialog()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>Add product</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ summary().products }}</strong> products
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ summary().variants }}</strong> variants
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ summary().stockLines }}</strong> stock lines
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ summary().outOfStock }}</strong> out of stock
+      </span>
+    </div>
+
+    <section class="kora-toolbar" aria-label="Filter products">
+      <label class="kora-label kora-toolbar__grow">
+        <span class="kora-label__text">Search</span>
+        <span class="kora-search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            class="kora-input"
+            type="search"
+            placeholder="Product, variant, SKU, or category"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Category</span>
+        <select
+          class="kora-select"
+          [value]="categoryFilter()"
+          (change)="onCategoryChange($event)"
+        >
+          <option value="all">All categories</option>
+          @for (cat of workspace.categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Unit</span>
+        <select
+          class="kora-select"
+          [value]="unitFilter()"
+          (change)="onUnitChange($event)"
+        >
+          <option value="all">All units</option>
+          @for (unit of units; track unit) {
+            <option [value]="unit">{{ unitMeta[unit].label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Stock status</span>
+        <select
+          class="kora-select"
+          [value]="stockFilter()"
+          (change)="onStockFilterChange($event)"
+        >
+          <option value="all">All</option>
+          <option value="stocked">In stock</option>
+          <option value="out">Has zero-stock line</option>
+          <option value="unstocked">Unstocked</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="results" aria-live="polite">
+      Showing {{ filtered().length }} of {{ workspace.productRows().length }}
+      products
+    </p>
+
+    @if (filtered().length) {
+      <div class="product-grid">
+        @for (row of filtered(); track row.product.id) {
+          <article class="product-card kora-card">
+            <div class="product-card__head">
+              <span class="kora-icon-square" aria-hidden="true">
+                <span class="material-symbols-outlined">inventory_2</span>
+              </span>
+              <div class="product-card__title">
+                <h2>{{ row.product.name }}</h2>
+                <p>
+                  <span class="kora-tag kora-tag--neutral">{{
+                    row.product.categoryName
+                  }}</span>
+                  <span>{{ row.variants.length }} variants · {{ row.stockLines }} stock lines</span>
+                </p>
+              </div>
+              <div class="product-card__actions">
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openProductDialog(row.product)"
+                  aria-label="Edit {{ row.product.name }}"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openVariantDialog(row.product)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                  <span>Variant</span>
+                </button>
+              </div>
+            </div>
+
+            @if (row.variants.length) {
+              <div class="variant-list">
+                @for (vRow of row.variants; track vRow.variant.id) {
+                  <section class="variant-box">
+                    <div class="variant-box__head">
+                      <div class="variant-box__info">
+                        <strong>{{ vRow.variant.name }}</strong>
+                        <span class="variant-box__meta">
+                          <span class="kora-tag kora-tag--neutral">{{ vRow.variant.sku }}</span>
+                          <span class="kora-tag kora-tag--primary">{{ unitShort(vRow.variant.unit) }}</span>
+                          <span class="variant-box__total">
+                            Total: {{ quantity(vRow.totalQuantity, vRow.variant.unit) }}
+                          </span>
+                        </span>
+                      </div>
+                      <div class="variant-box__actions">
+                        <button
+                          type="button"
+                          class="kora-inline-btn"
+                          (click)="openVariantDialog(row.product, vRow.variant)"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          class="kora-inline-btn"
+                          (click)="openStockDialog(vRow.variant.id)"
+                        >
+                          + Stock
+                        </button>
+                      </div>
+                    </div>
+
+                    <ul class="variant-stores">
+                      @for (line of vRow.stores; track line.store.id) {
+                        <li>
+                          <span class="variant-stores__name">
+                            {{ line.store.name || line.store.location }}
+                            <small>{{ line.store.location }}</small>
+                          </span>
+                          @if (line.stock; as stock) {
+                            <span class="variant-stores__controls">
+                              <span
+                                class="kora-tag"
+                                [class]="
+                                  'kora-tag ' +
+                                  (stock.quantity > 0 ? 'kora-tag--success' : 'kora-tag--warning')
+                                "
+                              >
+                                {{ quantity(stock.quantity, stock.unit) }}
+                              </span>
+                              <button
+                                type="button"
+                                class="kora-inline-btn"
+                                (click)="openMovement(line.store.id, stock.id, 'IN')"
+                                aria-label="Stock in for {{ vRow.variant.name }} at {{ line.store.name || line.store.location }}"
+                              >
+                                +In
+                              </button>
+                              <button
+                                type="button"
+                                class="kora-inline-btn"
+                                (click)="openMovement(line.store.id, stock.id, 'OUT')"
+                                [disabled]="stock.quantity <= 0"
+                                aria-label="Stock out for {{ vRow.variant.name }} at {{ line.store.name || line.store.location }}"
+                              >
+                                -Out
+                              </button>
+                            </span>
+                          } @else {
+                            <button
+                              type="button"
+                              class="kora-inline-btn"
+                              (click)="openStockDialog(vRow.variant.id, line.store.id)"
+                            >
+                              Open stock
+                            </button>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </div>
+            } @else {
+              <div class="kora-empty">
+                <strong>No variants yet</strong>
+                <span>Add at least one variant (SKU + unit) before opening stock in a store.</span>
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openVariantDialog(row.product)"
+                >
+                  Add first variant
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ hasFilters() ? "search_off" : "inventory_2" }}
+        </span>
+        <strong>
+          {{
+            hasFilters()
+              ? "No products match these filters"
+              : "No products in this enterprise yet"
+          }}
+        </strong>
+        <span>
+          {{
+            hasFilters()
+              ? "Try a different search term or reset the filters."
+              : "Add your first product and variant to start tracking stock."
+          }}
+        </span>
+        @if (hasFilters()) {
+          <button
+            matButton="outlined"
+            class="kora-secondary kora-secondary--inline"
+            type="button"
+            (click)="clearFilters()"
+          >
+            Reset filters
+          </button>
+        } @else {
+          <button
+            matButton="filled"
+            class="kora-cta kora-cta--inline"
+            type="button"
+            (click)="openProductDialog()"
+          >
+            Add first product
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

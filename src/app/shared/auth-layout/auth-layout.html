@@ -1,0 +1,29 @@
+<div class="kora-canvas auth-shell">
+  <main class="auth-shell__inner">
+    <section class="auth-aside" aria-labelledby="auth-aside-title">
+      <app-brand-mark [size]="44" />
+
+      <div class="auth-aside__copy">
+        <p class="eyebrow">Kora Inventory</p>
+        <h1 id="auth-aside-title">
+          Stock you can trace across every store.
+        </h1>
+        <p class="auth-aside__lede">
+          Organise enterprises, stores, product variants, and live stock
+          movements in one calm, accurate ledger.
+        </p>
+      </div>
+
+      <p class="auth-aside__foot">
+        <span class="auth-aside__dot" aria-hidden="true"></span>
+        Protected by Kora Identity
+      </p>
+    </section>
+
+    <section class="auth-panel" aria-label="Kora authentication">
+      <div class="auth-card kora-card">
+        <ng-content />
+      </div>
+    </section>
+  </main>
+</div>

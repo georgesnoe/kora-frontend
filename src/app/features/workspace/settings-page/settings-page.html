@@ -1,0 +1,296 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Account &amp; workspace</p>
+      <h1>Settings</h1>
+      <p class="kora-lede">
+        Manage your profile, rotating session, and the enterprises your account
+        owns or belongs to.
+      </p>
+    </div>
+
+    <div class="kora-page-actions">
+      <a
+        matButton="filled"
+        class="kora-cta kora-cta--inline"
+        routerLink="/app/enterprises/new"
+      >
+        <mat-icon fontSet="material-symbols-outlined">add_business</mat-icon>
+        <span>New enterprise</span>
+      </a>
+    </div>
+  </header>
+
+  @if (notice(); as noticeText) {
+    <div class="status-banner status-banner--success" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        check_circle
+      </span>
+      <span>{{ noticeText }}</span>
+    </div>
+  }
+
+  @if (error(); as errorText) {
+    <div class="status-banner status-banner--error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorText }}</span>
+    </div>
+  }
+
+  <div class="kora-grid-2">
+    <section class="kora-panel kora-card" aria-labelledby="profile-title">
+      <div class="kora-panel__head">
+        <div>
+          <h2 id="profile-title">Profile</h2>
+          <p>Live identity retrieved from your Kora account.</p>
+        </div>
+        @if (emailVerified()) {
+          <span class="kora-tag kora-tag--success">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              verified
+            </span>
+            Verified
+          </span>
+        } @else {
+          <span class="kora-tag kora-tag--warning">Unverified</span>
+        }
+      </div>
+
+      <div class="profile">
+        <span class="profile__avatar" aria-hidden="true">{{ initials() }}</span>
+        <div class="profile__body">
+          <p class="profile__name">{{ user()?.name }}</p>
+          <p class="profile__email">{{ user()?.email }}</p>
+        </div>
+      </div>
+
+      <dl class="settings-list">
+        <div>
+          <dt>Roles</dt>
+          <dd>
+            @if (roles().length) {
+              <span class="settings-roles">
+                @for (role of roles(); track role) {
+                  <span class="kora-tag kora-tag--primary">{{
+                    formatRole(role)
+                  }}</span>
+                }
+              </span>
+            } @else {
+              <span class="settings-muted">No API roles assigned</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Account ID</dt>
+          <dd class="settings-mono">{{ user()?.id }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ user()?.email }}</dd>
+        </div>
+      </dl>
+
+      <div class="settings-actions">
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="syncProfile()"
+          [disabled]="syncingProfile()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">sync</mat-icon>
+          <span>{{ syncingProfile() ? "Syncing…" : "Sync profile" }}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="kora-panel kora-card" aria-labelledby="session-title">
+      <div class="kora-panel__head">
+        <div>
+          <h2 id="session-title">Session</h2>
+          <p>Rotate the refresh token before it expires.</p>
+        </div>
+        <span class="kora-tag kora-tag--success">
+          <span class="session-dot" aria-hidden="true"></span>
+          Active
+        </span>
+      </div>
+
+      <dl class="settings-list">
+        <div>
+          <dt>Time remaining</dt>
+          <dd>{{ minutesRemaining() }} minutes</dd>
+        </div>
+        <div>
+          <dt>Expires</dt>
+          <dd>
+            @if (expiresAt(); as expiry) {
+              {{ expiry | date: "medium" }}
+            } @else {
+              <span class="settings-muted">Unknown</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Token type</dt>
+          <dd>{{ tokenType() ?? "Bearer" }}</dd>
+        </div>
+      </dl>
+
+      <div class="settings-actions">
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="extendSession()"
+          [disabled]="loading()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">autorenew</mat-icon>
+          <span>{{ loading() ? "Extending…" : "Extend session" }}</span>
+        </button>
+
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="signOut()"
+          [disabled]="loading()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section class="kora-panel kora-card" aria-labelledby="access-title">
+    <div class="kora-panel__head">
+      <div>
+        <h2 id="access-title">Enterprises</h2>
+        <p>
+          Switch the active enterprise across every inventory view, or update
+          an enterprise you own.
+        </p>
+      </div>
+      <span class="kora-tag kora-tag--neutral">
+        {{ enterprises().length }} enterprises
+      </span>
+    </div>
+
+    @if (enterprises().length === 0) {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">domain</span>
+        <strong>No enterprises yet</strong>
+        <p>Create your first enterprise and initial store to begin tracking stock.</p>
+        <a
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          routerLink="/app/enterprises/new"
+        >
+          Create enterprise
+        </a>
+      </div>
+    } @else {
+      <ul class="access-list">
+        @for (enterprise of enterprises(); track enterprise.id) {
+          <li class="access-item">
+            <div class="access">
+              <span class="kora-icon-square" aria-hidden="true">
+                <span class="material-symbols-outlined">apartment</span>
+              </span>
+              <div class="access__body">
+                <p class="access__name">
+                  {{ enterprise.name }}
+                  @if (workspace.activeEnterpriseId() === enterprise.id) {
+                    <span class="kora-tag kora-tag--primary">Active</span>
+                  }
+                  @if (isOwner(enterprise)) {
+                    <span class="kora-tag kora-tag--neutral">Owner</span>
+                  } @else {
+                    <span class="kora-tag kora-tag--neutral">Member</span>
+                  }
+                </p>
+                <p class="access__meta">
+                  Currency: {{ enterprise.currency }}
+                </p>
+              </div>
+              <div class="access__actions">
+                @if (isOwner(enterprise) && editingEnterpriseId() !== enterprise.id) {
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="startEditEnterprise(enterprise)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    <span>Edit</span>
+                  </button>
+                }
+                @if (workspace.activeEnterpriseId() !== enterprise.id) {
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="switchEnterprise(enterprise.id)"
+                  >
+                    Switch
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (editingEnterpriseId() === enterprise.id) {
+              <form
+                class="access-edit"
+                (submit)="saveEnterprise($event, enterprise)"
+                novalidate
+              >
+                <div class="kora-dialog__row-2">
+                  <label class="kora-label" [for]="'edit-ent-name-' + enterprise.id">
+                    <span class="kora-label__text">Enterprise name</span>
+                    <input
+                      [id]="'edit-ent-name-' + enterprise.id"
+                      class="kora-input"
+                      type="text"
+                      [value]="editEnterpriseName()"
+                      (input)="onEditNameInput($event)"
+                      maxlength="255"
+                    />
+                  </label>
+                  <label class="kora-label" [for]="'edit-ent-currency-' + enterprise.id">
+                    <span class="kora-label__text">Currency (ISO)</span>
+                    <input
+                      [id]="'edit-ent-currency-' + enterprise.id"
+                      class="kora-input"
+                      type="text"
+                      [value]="editEnterpriseCurrency()"
+                      (input)="onEditCurrencyInput($event)"
+                      maxlength="3"
+                    />
+                  </label>
+                </div>
+                <div class="access-edit__actions">
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="cancelEditEnterprise()"
+                    [disabled]="savingEnterprise()"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    matButton="filled"
+                    class="kora-cta kora-cta--inline"
+                    type="submit"
+                    [disabled]="savingEnterprise()"
+                  >
+                    {{ savingEnterprise() ? "Saving…" : "Save changes" }}
+                  </button>
+                </div>
+              </form>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

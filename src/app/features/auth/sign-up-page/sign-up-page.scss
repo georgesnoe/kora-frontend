@@ -1,0 +1,123 @@
+:host {
+  display: block;
+}
+
+.auth-head {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.auth-head h2 {
+  font-size: var(--kora-text-title);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.auth-head__sub {
+  max-width: 42ch;
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+  line-height: 1.55;
+}
+
+.auth-banner {
+  margin-bottom: 1rem;
+}
+
+.banner-link {
+  display: inline-block;
+  margin-top: 0.2rem;
+  color: var(--kora-danger);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.auth-form {
+  display: grid;
+}
+
+.auth-form mat-form-field + .field-error {
+  margin-top: -0.15rem;
+}
+
+.auth-form mat-form-field + mat-form-field,
+.auth-form .field-error + mat-form-field {
+  margin-top: 0.9rem;
+}
+
+.auth-submit {
+  margin-top: 1.1rem;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+.auth-foot {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--kora-border);
+}
+
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+}
+
+.text-link {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--kora-primary);
+  font-size: var(--kora-text-small);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms var(--kora-ease);
+}
+
+.text-link:hover {
+  color: var(--kora-primary-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.auth-foot__secure {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  color: var(--kora-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.auth-foot__secure .material-symbols-outlined {
+  flex: none;
+  margin-top: 0.08rem;
+  font-size: 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 960px) {
+  .auth-head {
+    margin-bottom: 1.5rem;
+  }
+}

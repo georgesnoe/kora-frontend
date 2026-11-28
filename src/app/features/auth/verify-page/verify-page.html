@@ -1,0 +1,169 @@
+<app-auth-layout>
+  @if (verifiedMessage(); as message) {
+    <div class="verify-success">
+      <div class="verify-success__icon" aria-hidden="true">
+        <span class="material-symbols-outlined">mark_email_read</span>
+      </div>
+
+      <p class="eyebrow">Code accepted</p>
+      <h2>Your email is verified</h2>
+      <p class="verify-success__copy">{{ message }}</p>
+
+      <a
+        matButton="filled"
+        class="kora-cta verify-success__cta"
+        routerLink="/login"
+        [queryParams]="{ email: normalizedIdentifier() }"
+      >
+        Continue to sign in
+      </a>
+
+      <button
+        matButton="outlined"
+        class="kora-secondary verify-success__secondary"
+        type="button"
+        (click)="verifyAnother()"
+      >
+        Verify another email
+      </button>
+    </div>
+  } @else {
+    <header class="auth-head">
+      <p class="eyebrow">Email verification</p>
+      <h2>Check your inbox</h2>
+      <p class="auth-head__sub">
+        @if (normalizedIdentifier(); as email) {
+          We sent a verification code to <strong>{{ email }}</strong
+          >. Enter it below to finish creating your account.
+        } @else {
+          Enter the numeric code from the latest Kora email. The code is
+          single-use and expires shortly.
+        }
+      </p>
+    </header>
+
+    @if (resendNotice(); as noticeText) {
+      <div class="status-banner status-banner--success auth-banner" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          mark_email_unread
+        </span>
+        <span>{{ noticeText }}</span>
+      </div>
+    }
+
+    @if (error(); as errorText) {
+      <div class="status-banner status-banner--error auth-banner" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    <form class="auth-form" (submit)="onSubmit($event)" novalidate>
+      <mat-form-field
+        appearance="outline"
+        class="kora-field"
+        subscriptSizing="dynamic"
+      >
+        <mat-label>Email address</mat-label>
+        <mat-icon matPrefix fontSet="material-symbols-outlined">
+          alternate_email
+        </mat-icon>
+        <input
+          id="verify-email"
+          matInput
+          type="email"
+          [formField]="verificationForm.identifier"
+          autocomplete="email"
+          inputmode="email"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="ada@example.com"
+          [attr.aria-invalid]="identifierError() ? 'true' : null"
+          [attr.aria-describedby]="
+            identifierError() ? 'verify-email-error' : null
+          "
+        />
+      </mat-form-field>
+
+      @if (identifierError(); as message) {
+        <p class="field-error" id="verify-email-error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            error
+          </span>
+          <span>{{ message }}</span>
+        </p>
+      }
+
+      <mat-form-field
+        appearance="outline"
+        class="kora-field verify-code-field"
+        subscriptSizing="dynamic"
+      >
+        <mat-label>Verification code</mat-label>
+        <mat-icon matPrefix fontSet="material-symbols-outlined">pin</mat-icon>
+        <input
+          id="verify-code"
+          matInput
+          class="code-input"
+          type="text"
+          [formField]="verificationForm.code"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          placeholder="123456"
+          [attr.aria-invalid]="codeError() ? 'true' : null"
+          [attr.aria-describedby]="codeError() ? 'verify-code-error' : null"
+        />
+        <mat-hint>Digits only, exactly as shown in your email.</mat-hint>
+      </mat-form-field>
+
+      @if (codeError(); as message) {
+        <p class="field-error" id="verify-code-error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            error
+          </span>
+          <span>{{ message }}</span>
+        </p>
+      }
+
+      <button
+        matButton="filled"
+        class="kora-cta auth-submit"
+        type="submit"
+        [disabled]="loading()"
+      >
+        @if (loading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span aria-live="polite">Verifying…</span>
+        } @else {
+          <span>Verify email</span>
+        }
+      </button>
+
+      <button
+        matButton="outlined"
+        class="kora-secondary auth-resend"
+        type="button"
+        (click)="resendCode()"
+        [disabled]="resending() || loading()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">forward_to_inbox</mat-icon>
+        <span>{{ resending() ? "Sending code…" : "Resend verification code" }}</span>
+      </button>
+    </form>
+
+    <div class="auth-foot">
+      <p class="auth-switch">
+        Wrong email address?
+        <a class="text-link" routerLink="/sign-up"
+          >Create a different account</a
+        >
+      </p>
+
+      <p class="auth-foot__secure">
+        <span class="material-symbols-outlined" aria-hidden="true">info</span>
+        Codes are single-use and expire shortly. Request a fresh one above if
+        needed.
+      </p>
+    </div>
+  }
+</app-auth-layout>

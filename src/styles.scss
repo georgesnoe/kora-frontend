@@ -1,39 +1,995 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Angular Material theming. Kora uses warm, quiet surfaces, clear type,
+// restrained borders, and no gradients or glow effects.
 @use "@angular/material" as mat;
 
 html {
-  height: 100%;
+  color-scheme: light;
+
   @include mat.theme(
     (
       color: (
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
+        theme-type: light,
       ),
-      typography: Rubik,
+      typography: (
+        plain-family: (
+          Rubik,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif,
+        ),
+        brand-family: (
+          Rubik,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif,
+        ),
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
       density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: #6b4b38,
+      on-primary: #ffffff,
+      primary-container: #f0e7dd,
+      on-primary-container: #35251c,
+      secondary: #675a4e,
+      tertiary: #5f6651,
+      surface: #fffefa,
+      on-surface: #27231f,
+      surface-variant: #f3eee7,
+      on-surface-variant: #514a43,
+      surface-container-lowest: #fffefa,
+      surface-container-low: #fbf8f3,
+      surface-container: #f3eee7,
+      surface-container-high: #eae2d8,
+      surface-container-highest: #ddd3c7,
+      outline: #cfc4b7,
+      outline-variant: #e6dfd6,
+      error: #923d35,
+      on-error: #ffffff,
     )
   );
 }
 
-body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
+// ---------------------------------------------------------------------------
+// Design tokens
+// ---------------------------------------------------------------------------
+:root {
+  --kora-bg: #f6f3ee;
+  --kora-surface: #fffefa;
+  --kora-surface-subtle: #fbf8f3;
 
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
+  --kora-ink: #27231f;
+  --kora-ink-soft: #49433d;
+  --kora-muted: #6f675f;
 
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
+  --kora-primary: #6b4b38;
+  --kora-primary-strong: #523728;
+  --kora-primary-soft: #f0e7dd;
+
+  --kora-success: #38634b;
+  --kora-success-soft: #f0f6f0;
+  --kora-success-border: #cfdfcf;
+
+  --kora-danger: #923d35;
+  --kora-danger-soft: #fbf1ee;
+  --kora-danger-border: #e8cbc3;
+
+  --kora-warning: #80521f;
+  --kora-warning-soft: #f8f2e8;
+  --kora-warning-border: #e5d3b5;
+
+  --kora-border: #e6dfd6;
+  --kora-border-strong: #cfc4b7;
+
+  --kora-shadow-sm: none;
+  --kora-shadow-card: none;
+
+  --kora-radius-sm: 0.55rem;
+  --kora-radius-md: 0.7rem;
+  --kora-radius-lg: 0.9rem;
+  --kora-radius-xl: 1rem;
+
+  // Fluid type scale: small screens stay compact, larger screens breathe.
+  --kora-text-display: clamp(1.85rem, 1.4rem + 1.8vw, 2.75rem);
+  --kora-text-title: clamp(1.4rem, 1.2rem + 0.7vw, 1.75rem);
+  --kora-text-subtitle: clamp(1rem, 0.97rem + 0.2vw, 1.1rem);
+  --kora-text-body: clamp(0.95rem, 0.93rem + 0.12vw, 1rem);
+  --kora-text-small: clamp(0.82rem, 0.8rem + 0.1vw, 0.875rem);
+
+  --kora-ease: cubic-bezier(0.2, 0, 0.2, 1);
 }
-/* You can add global styles to this file, and also import other style files */
+
+// ---------------------------------------------------------------------------
+// Platform-aware base typography
+// ---------------------------------------------------------------------------
+html {
+  height: 100%;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  // iOS users expect slightly larger body text; Android keeps the M3 default.
+  &[data-platform="ios"] {
+    font-size: 17px;
+  }
+
+  &[data-platform="android"] {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1100px) {
+  html[data-platform="desktop"] {
+    font-size: 16.5px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--kora-bg);
+  color: var(--kora-ink);
+  font-family: var(--mat-sys-body-large-font, "Rubik", system-ui, sans-serif);
+  font-size: var(--kora-text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  // Leave room for notches and home indicators on mobile.
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--kora-ink);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--kora-primary);
+  text-decoration-color: color-mix(in srgb, var(--kora-primary) 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+:where(a, button, [role="button"], input, textarea, select):focus-visible {
+  outline: 2px solid var(--kora-primary);
+  outline-offset: 2px;
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--kora-primary) 18%, transparent);
+  color: var(--kora-ink);
+}
+
+// Prevent the icon font's generous line box from pushing glyphs off-centre.
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+// Keep every button's icon and label on the same optical centre line. Material
+// adds its own asymmetric icon margins, so reset them and use a flex gap.
+.mat-mdc-button-base {
+  gap: 0.5rem;
+}
+
+:is(button, a).mat-mdc-button-base
+  > :is(mat-icon, .mat-icon, .material-symbols-outlined, .material-icons) {
+  margin-inline: 0;
+}
+
+:is(button, a).mat-mdc-button-base > .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Shared canvas / typography helpers
+// ---------------------------------------------------------------------------
+.kora-canvas {
+  min-height: 100dvh;
+  background: var(--kora-bg);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--kora-primary);
+  font-size: var(--kora-text-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kora-card {
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-xl);
+  background: var(--kora-surface);
+  box-shadow: var(--kora-shadow-card);
+}
+
+// ---------------------------------------------------------------------------
+// Buttons - Material handles the ripple; these rules only change the skin.
+// ---------------------------------------------------------------------------
+.kora-cta {
+  --mat-button-filled-container-shape: 0.55rem;
+  --mat-button-filled-container-color: var(--kora-primary);
+  --mat-button-filled-label-text-color: #ffffff;
+  --mat-button-filled-state-layer-color: #ffffff;
+  --mat-button-filled-ripple-color: rgba(255, 255, 255, 0.2);
+  --mat-button-filled-disabled-container-color: #e8dfd4;
+  --mat-button-filled-disabled-label-text-color: #6f675f;
+
+  width: 100%;
+  min-height: 2.9rem;
+  border-radius: var(--kora-radius-md);
+  box-shadow: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kora-cta--inline {
+  width: auto;
+  min-height: 2.6rem;
+  padding-inline: 1rem;
+}
+
+.kora-secondary {
+  --mat-button-outlined-container-shape: 0.55rem;
+  --mat-button-outlined-label-text-color: var(--kora-ink-soft);
+  --mat-button-outlined-outline-color: var(--kora-border-strong);
+  --mat-button-outlined-state-layer-color: var(--kora-primary);
+  --mat-button-outlined-ripple-color: color-mix(in srgb, var(--kora-primary) 12%, transparent);
+
+  min-height: 2.9rem;
+  border-radius: var(--kora-radius-md);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kora-secondary--inline {
+  min-height: 2.6rem;
+  padding-inline: 0.95rem;
+}
+
+.kora-icon-button {
+  --mat-icon-button-icon-color: var(--kora-muted);
+  --mat-icon-button-state-layer-color: var(--kora-primary);
+  --mat-icon-button-ripple-color: color-mix(in srgb, var(--kora-primary) 12%, transparent);
+
+  color: var(--kora-muted);
+}
+
+.kora-icon-button:hover {
+  --mat-icon-button-icon-color: var(--kora-ink-soft);
+}
+
+// ---------------------------------------------------------------------------
+// Material form fields
+// ---------------------------------------------------------------------------
+.kora-field {
+  --mat-form-field-outlined-container-shape: 0.65rem;
+  --mat-form-field-outlined-outline-color: var(--kora-border-strong);
+  --mat-form-field-outlined-hover-outline-color: var(--kora-muted);
+  --mat-form-field-outlined-focus-outline-color: var(--kora-primary);
+  --mat-form-field-outlined-input-text-color: var(--kora-ink);
+  --mat-form-field-outlined-caret-color: var(--kora-primary);
+  --mat-form-field-outlined-label-text-color: var(--kora-muted);
+  --mat-form-field-outlined-hover-label-text-color: var(--kora-ink-soft);
+  --mat-form-field-outlined-focus-label-text-color: var(--kora-primary);
+  --mat-form-field-outlined-input-text-placeholder-color: var(--kora-muted);
+  --mat-form-field-container-text-size: 1rem;
+  --mat-form-field-container-text-line-height: 1.45;
+  --mat-form-field-subscript-text-size: 0.82rem;
+
+  width: 100%;
+}
+
+.kora-field .mat-mdc-text-field-wrapper {
+  background: var(--kora-surface);
+  border-radius: 0.65rem;
+}
+
+.kora-field input {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.kora-field .mat-mdc-form-field-icon-prefix,
+.kora-field .mat-mdc-form-field-icon-suffix {
+  color: var(--kora-muted);
+}
+
+.kora-field.mat-focused .mat-mdc-form-field-icon-prefix {
+  color: var(--kora-primary);
+}
+
+// ---------------------------------------------------------------------------
+// Feedback + utility classes
+// ---------------------------------------------------------------------------
+.field-error {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+  margin: 0.4rem 0 0 0.1rem;
+  color: var(--kora-danger);
+  font-size: var(--kora-text-small);
+  line-height: 1.4;
+}
+
+.field-error .material-symbols-outlined {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.status-banner {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--kora-radius-md);
+  font-size: var(--kora-text-small);
+  line-height: 1.5;
+}
+
+.status-banner--error {
+  border-color: var(--kora-danger-border);
+  background: var(--kora-danger-soft);
+  color: var(--kora-danger);
+}
+
+.status-banner--success {
+  border-color: var(--kora-success-border);
+  background: var(--kora-success-soft);
+  color: var(--kora-success);
+}
+
+.status-banner--info {
+  border-color: var(--kora-border-strong);
+  background: var(--kora-primary-soft);
+  color: var(--kora-ink-soft);
+}
+
+.status-banner .material-symbols-outlined {
+  flex: none;
+  margin-top: 0.05rem;
+  font-size: 1.2rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Workspace design system
+// ---------------------------------------------------------------------------
+.kora-page {
+  display: grid;
+  gap: clamp(1.15rem, 2.5vw, 1.75rem);
+  align-content: start;
+}
+
+.kora-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.kora-page-head__copy {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.kora-page-head h1 {
+  font-size: var(--kora-text-title);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.kora-lede {
+  max-width: 68ch;
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+  line-height: 1.55;
+}
+
+.kora-lede strong {
+  color: var(--kora-ink-soft);
+  font-weight: 600;
+}
+
+.kora-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.kora-page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  color: var(--kora-muted);
+  font-size: 0.78rem;
+}
+
+.kora-stat-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+
+.kora-grid-2 {
+  display: grid;
+  gap: clamp(0.9rem, 2vw, 1.1rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+}
+
+.kora-panel {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  padding: clamp(1rem, 2.8vw, 1.35rem);
+}
+
+.kora-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.kora-panel__head h2,
+.kora-panel > h2 {
+  font-size: 1.03rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kora-panel__head p,
+.kora-panel > p {
+  margin-top: 0.1rem;
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+  line-height: 1.5;
+}
+
+.kora-link {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--kora-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kora-link:hover {
+  color: var(--kora-primary-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.kora-link .material-symbols-outlined {
+  font-size: 1rem;
+}
+
+.kora-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+  padding: 0.85rem;
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-lg);
+  background: var(--kora-surface);
+}
+
+.kora-toolbar__grow {
+  flex: 1 1 15rem;
+}
+
+.kora-label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--kora-ink-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.kora-label__text {
+  padding-inline-start: 0.1rem;
+}
+
+.kora-input,
+.kora-select,
+.kora-textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--kora-border-strong);
+  border-radius: 0.6rem;
+  background-color: var(--kora-surface);
+  color: var(--kora-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.kora-textarea {
+  min-height: 4.75rem;
+  resize: vertical;
+}
+
+.kora-select {
+  padding-inline-end: 2rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236f675f'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-position: calc(100% - 0.75rem) center;
+  background-size: 1rem;
+  background-repeat: no-repeat;
+}
+
+.kora-input:focus-visible,
+.kora-select:focus-visible,
+.kora-textarea:focus-visible {
+  border-color: var(--kora-primary);
+  outline: 2px solid color-mix(in srgb, var(--kora-primary) 28%, transparent);
+  outline-offset: 1px;
+}
+
+.kora-input::placeholder,
+.kora-textarea::placeholder {
+  color: var(--kora-muted);
+}
+
+.kora-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.kora-search .material-symbols-outlined {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  color: var(--kora-muted);
+  font-size: 1.15rem;
+  pointer-events: none;
+}
+
+.kora-search .kora-input {
+  padding-inline-start: 2.4rem;
+}
+
+.kora-tag {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  width: fit-content;
+  min-height: 1.55rem;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--kora-border);
+  border-radius: 999px;
+  background: var(--kora-surface-subtle);
+  color: var(--kora-ink-soft);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.kora-tag .material-symbols-outlined {
+  font-size: 0.95rem;
+}
+
+.kora-tag--primary {
+  border-color: var(--kora-border-strong);
+  background: var(--kora-primary-soft);
+  color: var(--kora-ink);
+}
+
+.kora-tag--success {
+  border-color: var(--kora-success-border);
+  background: var(--kora-success-soft);
+  color: var(--kora-success);
+}
+
+.kora-tag--warning {
+  border-color: var(--kora-warning-border);
+  background: var(--kora-warning-soft);
+  color: var(--kora-warning);
+}
+
+.kora-tag--danger {
+  border-color: var(--kora-danger-border);
+  background: var(--kora-danger-soft);
+  color: var(--kora-danger);
+}
+
+.kora-tag--neutral {
+  border-color: var(--kora-border);
+  background: var(--kora-surface-subtle);
+  color: var(--kora-muted);
+}
+
+.kora-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.kora-summary__item {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--kora-border);
+  border-radius: 999px;
+  background: var(--kora-surface);
+  color: var(--kora-ink-soft);
+  font-size: 0.76rem;
+}
+
+.kora-summary__item strong {
+  color: var(--kora-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kora-empty {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--kora-border-strong);
+  border-radius: var(--kora-radius-md);
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+  text-align: start;
+}
+
+.kora-empty .material-symbols-outlined {
+  font-size: 1.5rem;
+}
+
+.kora-empty strong {
+  color: var(--kora-ink-soft);
+  font-weight: 600;
+}
+
+.kora-progress {
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eae2d8;
+}
+
+.kora-progress__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kora-primary);
+  transition: width 400ms var(--kora-ease);
+}
+
+.kora-progress__bar--success {
+  background: var(--kora-success);
+}
+
+.kora-progress__bar--warning {
+  background: var(--kora-warning);
+}
+
+.kora-progress__bar--danger {
+  background: var(--kora-danger);
+}
+
+.kora-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-md);
+}
+
+.kora-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.kora-table th,
+.kora-table td {
+  padding: 0.65rem 0.8rem;
+  text-align: start;
+}
+
+.kora-table thead th {
+  border-bottom: 1px solid var(--kora-border);
+  background: var(--kora-surface-subtle);
+  color: var(--kora-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.kora-table tbody tr + tr td {
+  border-top: 1px solid var(--kora-border);
+}
+
+.kora-table td strong {
+  color: var(--kora-ink);
+  font-weight: 600;
+}
+
+.kora-table .numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.kora-icon-square {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.65rem;
+  background: var(--kora-primary-soft);
+  color: var(--kora-primary);
+}
+
+.kora-icon-square .material-symbols-outlined {
+  font-size: 1.25rem;
+}
+
+.kora-icon-square--success {
+  background: var(--kora-success-soft);
+  color: var(--kora-success);
+}
+
+.kora-icon-square--warning {
+  background: var(--kora-warning-soft);
+  color: var(--kora-warning);
+}
+
+.kora-icon-square--danger {
+  background: var(--kora-danger-soft);
+  color: var(--kora-danger);
+}
+
+// ---------------------------------------------------------------------------
+// Flat dialogs, inline ghost actions, and skeleton placeholders
+// ---------------------------------------------------------------------------
+.kora-inline-btn {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--kora-border-strong);
+  border-radius: var(--kora-radius-sm);
+  background: var(--kora-surface);
+  color: var(--kora-ink-soft);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--kora-ease),
+    border-color 140ms var(--kora-ease),
+    color 140ms var(--kora-ease);
+}
+
+.kora-inline-btn:hover:not(:disabled) {
+  background: var(--kora-primary-soft);
+  border-color: var(--kora-ink-soft);
+  color: var(--kora-ink);
+}
+
+.kora-inline-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.kora-inline-btn--danger {
+  border-color: var(--kora-danger-border);
+  color: var(--kora-danger);
+}
+
+.kora-inline-btn--danger:hover:not(:disabled) {
+  background: var(--kora-danger-soft);
+  border-color: var(--kora-danger);
+  color: var(--kora-danger);
+}
+
+.kora-inline-btn .material-symbols-outlined {
+  font-size: 1rem;
+}
+
+.kora-dialog-panel .mat-mdc-dialog-surface {
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-xl);
+  background: var(--kora-surface);
+  box-shadow: none;
+}
+
+.kora-dialog {
+  display: grid;
+  gap: 1rem;
+  width: min(32rem, 100%);
+  padding: 1.35rem;
+}
+
+.kora-dialog__head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.kora-dialog__head h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kora-dialog__head p {
+  margin-top: 0.15rem;
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+}
+
+.kora-dialog__close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-sm);
+  background: var(--kora-surface);
+  color: var(--kora-muted);
+  cursor: pointer;
+}
+
+.kora-dialog__close:hover {
+  background: var(--kora-primary-soft);
+  color: var(--kora-ink);
+}
+
+.kora-dialog__form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.kora-dialog__row-2 {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.kora-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.kora-skeleton {
+  display: block;
+  border-radius: var(--kora-radius-sm);
+  background: #eae2d8;
+  animation: kora-pulse 1.5s ease-in-out infinite;
+}
+
+.kora-skeleton-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-lg);
+  background: var(--kora-surface);
+}
+
+.kora-skeleton-line {
+  height: 0.85rem;
+}
+
+.kora-skeleton-line--lg {
+  height: 1.5rem;
+  width: 45%;
+}
+
+.kora-skeleton-line--sm {
+  height: 0.7rem;
+  width: 65%;
+}
+
+@keyframes kora-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

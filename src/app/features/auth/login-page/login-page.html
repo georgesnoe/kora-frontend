@@ -1,0 +1,138 @@
+<app-auth-layout>
+  <header class="auth-head">
+    <p class="eyebrow">Welcome back</p>
+    <h2>Sign in to Kora</h2>
+    <p class="auth-head__sub">
+      Use the email address you verified when your account was created.
+    </p>
+  </header>
+
+  @if (notice(); as noticeText) {
+    <div class="status-banner status-banner--success auth-banner" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        check_circle
+      </span>
+      <span>{{ noticeText }}</span>
+    </div>
+  }
+
+  @if (error(); as errorText) {
+    <div class="status-banner status-banner--error auth-banner" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>
+        {{ errorText }}
+        @if (needsVerification()) {
+          <a
+            class="banner-link"
+            routerLink="/verify"
+            [queryParams]="{ identifier: model().email }"
+          >
+            Verify your email
+          </a>
+        }
+      </span>
+    </div>
+  }
+
+  <form class="auth-form" (submit)="onSubmit($event)" novalidate>
+    <mat-form-field
+      appearance="outline"
+      class="kora-field"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Email address</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">
+        alternate_email
+      </mat-icon>
+      <input
+        id="login-email"
+        matInput
+        type="email"
+        [formField]="loginForm.email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="none"
+        spellcheck="false"
+        placeholder="ada@example.com"
+        [attr.aria-invalid]="emailError() ? 'true' : null"
+        [attr.aria-describedby]="emailError() ? 'login-email-error' : null"
+      />
+    </mat-form-field>
+
+    @if (emailError(); as message) {
+      <p class="field-error" id="login-email-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <mat-form-field
+      appearance="outline"
+      class="kora-field"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Password</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
+      <input
+        id="login-password"
+        matInput
+        [type]="showPassword() ? 'text' : 'password'"
+        [formField]="loginForm.password"
+        autocomplete="current-password"
+        placeholder="Your password"
+        [attr.aria-invalid]="passwordError() ? 'true' : null"
+        [attr.aria-describedby]="
+          passwordError() ? 'login-password-error' : null
+        "
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        class="kora-icon-button password-toggle"
+        (click)="togglePassword()"
+        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        [attr.aria-pressed]="showPassword()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">
+          {{ showPassword() ? "visibility_off" : "visibility" }}
+        </mat-icon>
+      </button>
+    </mat-form-field>
+
+    @if (passwordError(); as message) {
+      <p class="field-error" id="login-password-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <button
+      matButton="filled"
+      class="kora-cta auth-submit"
+      type="submit"
+      [disabled]="loading()"
+    >
+      @if (loading()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span aria-live="polite">Signing in…</span>
+      } @else {
+        <span>Sign in</span>
+      }
+    </button>
+  </form>
+
+  <div class="auth-foot">
+    <p class="auth-switch">
+      New to Kora?
+      <a class="text-link" routerLink="/sign-up">Create an account</a>
+    </p>
+
+    <p class="auth-foot__secure">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        encrypted
+      </span>
+      Your password is encrypted in transit and never stored in this browser.
+    </p>
+  </div>
+</app-auth-layout>

@@ -1,0 +1,36 @@
+:host {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--kora-ink);
+  vertical-align: middle;
+}
+
+.brand__mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--mark-size, 44px);
+  height: var(--mark-size, 44px);
+  border-radius: 26%;
+  background: var(--kora-primary);
+  box-shadow: var(--kora-shadow-sm);
+}
+
+.brand__letter {
+  color: #ffffff;
+  font-size: calc(var(--mark-size, 44px) * 0.48);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  transform: translateX(-2%);
+}
+
+.brand__name {
+  color: var(--kora-ink);
+  font-size: calc(var(--mark-size, 44px) * 0.43);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}

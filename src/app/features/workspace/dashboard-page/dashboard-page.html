@@ -1,0 +1,353 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Operations overview</p>
+      <h1>{{ greeting() }}, {{ firstName() }}</h1>
+      @if (enterprise(); as active) {
+        <p class="kora-lede">
+          Live stock, stores, and movements for
+          <strong>{{ active.name }}</strong>
+          ({{ active.currency }}). Every change syncs directly with the Kora API.
+        </p>
+      } @else {
+        <p class="kora-lede">
+          Manage enterprises, store locations, product variants, and live stock
+          movements.
+        </p>
+      }
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="openAddProduct()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">inventory_2</mat-icon>
+          <span>Add product</span>
+        </button>
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="openOpenStock()"
+          [disabled]="workspace.variants().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add_box</mat-icon>
+          <span>Open stock</span>
+        </button>
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openMovementDialog()"
+          [disabled]="workspace.stocks().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">swap_horiz</mat-icon>
+          <span>Record movement</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <div class="kora-page-meta">
+      <span>{{ today | date: "EEEE, d MMMM" }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ workspace.stores().length }} stores</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ workspace.products().length }} products</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ workspace.totalVariants() }} variants</span>
+      <span aria-hidden="true">·</span>
+      <span class="kora-tag kora-tag--success">
+        <span class="live-dot" aria-hidden="true"></span>
+        Live API
+      </span>
+    </div>
+
+    <div class="kora-stat-grid">
+      <app-stat-card
+        icon="package_2"
+        label="Units on hand"
+        [value]="unitsLabel()"
+        [hint]="workspace.totalStockLines() + ' active stock lines'"
+        tone="primary"
+      />
+      <app-stat-card
+        icon="storefront"
+        label="Stores"
+        [value]="workspace.stores().length + ''"
+        [hint]="workspace.totalVariants() + ' variants in catalogue'"
+        tone="neutral"
+      />
+      <app-stat-card
+        icon="notification_important"
+        label="Out of stock"
+        [value]="outOfStockCount() + ''"
+        [hint]="
+          outOfStockCount() > 0
+            ? 'Stock lines at zero quantity'
+            : 'Every stock line has units'
+        "
+        tone="warning"
+      />
+      <app-stat-card
+        icon="swap_horiz"
+        label="Movements today"
+        [value]="movementsTodayLabel()"
+        [hint]="
+          number(workspace.entriesToday()) +
+          ' in · ' +
+          number(workspace.exitsToday()) +
+          ' out'
+        "
+        tone="success"
+      />
+    </div>
+
+    <div class="kora-grid-2">
+      <section class="kora-panel kora-card" aria-labelledby="stores-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="stores-title">Stock by store</h2>
+            <p>Units and stocked variants across every location.</p>
+          </div>
+          <a class="kora-link" routerLink="/app/stores">
+            All stores
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        </div>
+
+        <ul class="store-bars">
+          @for (summary of storeSummaries(); track summary.store.id) {
+            <li class="store-bar">
+              <div class="store-bar__top">
+                <span class="store-bar__name">{{
+                  summary.store.name || summary.store.location
+                }}</span>
+                <span class="store-bar__value">
+                  {{ number(summary.units) }} units
+                </span>
+              </div>
+              <div
+                class="kora-progress"
+                role="progressbar"
+                [attr.aria-label]="
+                  (summary.store.name || summary.store.location) + ' relative volume'
+                "
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="storeShare(summary.units)"
+              >
+                <span
+                  class="kora-progress__bar"
+                  [style.width.%]="storeShare(summary.units)"
+                ></span>
+              </div>
+              <p class="store-bar__meta">
+                {{ summary.store.location }} · {{ summary.stockLines }} stock
+                lines · {{ summary.emptyLines }} empty
+              </p>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="kora-panel kora-card" aria-labelledby="attention-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="attention-title">Needs attention</h2>
+            <p>Stock lines currently at zero units.</p>
+          </div>
+          <span class="kora-tag kora-tag--warning">
+            {{ outOfStockCount() }} empty
+          </span>
+        </div>
+
+        @if (attention().length) {
+          <ul class="attention-list">
+            @for (stock of attention(); track stock.id) {
+              <li class="attention">
+                <span class="kora-icon-square kora-icon-square--warning">
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    priority_high
+                  </span>
+                </span>
+                <div class="attention__body">
+                  <p class="attention__title">
+                    {{ stock.productName }} · {{ stock.variantName }}
+                    <span class="kora-tag kora-tag--warning">0 {{ unitShort(stock.unit) }}</span>
+                  </p>
+                  <p class="attention__meta">
+                    {{ stock.sku }} · {{ storeName(stock.storeId) }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="restockLine(stock)"
+                >
+                  Restock
+                </button>
+              </li>
+            }
+          </ul>
+
+          <a class="kora-link" routerLink="/app/products">
+            Review all products
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        } @else {
+          <div class="kora-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              check_circle
+            </span>
+            <strong>No empty stock lines</strong>
+            <span>
+              {{
+                workspace.totalStockLines() > 0
+                  ? "Every stocked line currently has units on hand."
+                  : "Open a stock line for a variant in one of your stores to begin."
+              }}
+            </span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <div class="kora-grid-2">
+      <section class="kora-panel kora-card" aria-labelledby="recent-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="recent-title">Recent movements</h2>
+            <p>Latest inbound and outbound ledger entries.</p>
+          </div>
+          <a class="kora-link" routerLink="/app/movements">
+            Full ledger
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        </div>
+
+        @if (recentMovements().length) {
+          <ul class="movement-list">
+            @for (row of recentMovements(); track row.movement.id) {
+              <li class="movement-row">
+                <span
+                  class="movement-row__icon"
+                  [class]="
+                    'movement-row__icon movement-row__icon--' +
+                    meta[row.movement.type].tone
+                  "
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    {{ meta[row.movement.type].icon }}
+                  </span>
+                </span>
+
+                <div class="movement-row__body">
+                  <p class="movement-row__title">
+                    {{ row.stock.productName }} · {{ row.stock.variantName }}
+                    <span
+                      class="kora-tag"
+                      [class]="
+                        'kora-tag kora-tag--' + meta[row.movement.type].tone
+                      "
+                    >
+                      {{ meta[row.movement.type].label }}
+                    </span>
+                  </p>
+                  <p class="movement-row__meta">
+                    {{ row.store.name || row.store.location }} ·
+                    {{ row.stock.sku }} ·
+                    {{ relative(row.movement.occurredAt) }}
+                  </p>
+                </div>
+
+                <span
+                  class="movement-row__qty"
+                  [class]="
+                    'movement-row__qty movement-row__qty--' +
+                    movementTone(row.movement.type)
+                  "
+                >
+                  {{ movementQty(row.movement) }} {{ unitShort(row.stock.unit) }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="kora-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            <strong>No movements recorded yet</strong>
+            <span>Record your first inbound or outbound stock movement.</span>
+          </div>
+        }
+      </section>
+
+      <section class="kora-panel kora-card" aria-labelledby="coverage-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="coverage-title">Catalogue &amp; categories</h2>
+            <p>Distribution of units on hand and catalogue readiness.</p>
+          </div>
+          <a class="kora-link" routerLink="/app/reports">
+            Reports
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        </div>
+
+        <div class="trace-grid">
+          <div class="trace-item">
+            <span class="kora-icon-square">
+              <span class="material-symbols-outlined" aria-hidden="true">category</span>
+            </span>
+            <div>
+              <strong>{{ workspace.categories().length }}</strong>
+              <span>categories</span>
+            </div>
+          </div>
+          <div class="trace-item">
+            <span class="kora-icon-square">
+              <span class="material-symbols-outlined" aria-hidden="true">style</span>
+            </span>
+            <div>
+              <strong>{{ workspace.totalVariants() }}</strong>
+              <span>variants</span>
+            </div>
+          </div>
+          <div class="trace-item">
+            <span class="kora-icon-square kora-icon-square--warning">
+              <span class="material-symbols-outlined" aria-hidden="true">inventory</span>
+            </span>
+            <div>
+              <strong>{{ workspace.unstockedVariants().length }}</strong>
+              <span>unstocked variants</span>
+            </div>
+          </div>
+          <div class="trace-item">
+            <span class="kora-icon-square kora-icon-square--success">
+              <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+            </span>
+            <div>
+              <strong>{{ workspace.movementCount() }}</strong>
+              <span>total movements</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

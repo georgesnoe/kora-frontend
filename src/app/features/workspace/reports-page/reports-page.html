@@ -1,0 +1,292 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Operational reporting</p>
+      <h1>Reports &amp; stock summary</h1>
+      <p class="kora-lede">
+        Stock volume, category breakdown, and movement mix for
+        <strong>{{ workspace.activeEnterprise()?.name || "your workspace" }}</strong
+        >.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <label class="kora-label period-field">
+          <span class="kora-label__text">Period</span>
+          <select
+            class="kora-select"
+            [value]="period()"
+            (change)="onPeriodChange($event)"
+          >
+            @for (option of periods; track option) {
+              <option [value]="option">Last {{ option }} days</option>
+            }
+          </select>
+        </label>
+
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="exportStockCsv()"
+          [disabled]="workspace.stocks().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ number(workspace.unitsOnHand()) }}</strong> units on hand
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ workspace.totalStockLines() }}</strong> stock lines
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ periodStats().count }}</strong> movements in period
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ workspace.outOfStockLines().length }}</strong> empty lines
+      </span>
+    </div>
+
+    <div class="kora-stat-grid">
+      <app-stat-card
+        icon="inventory_2"
+        label="Units on hand"
+        [value]="number(workspace.unitsOnHand())"
+        [hint]="workspace.totalStockLines() + ' stock lines'"
+        tone="primary"
+      />
+      <app-stat-card
+        icon="south_west"
+        label="Units in"
+        [value]="number(periodStats().inUnits)"
+        [hint]="periodLabel()"
+        tone="success"
+      />
+      <app-stat-card
+        icon="north_east"
+        label="Units out"
+        [value]="number(periodStats().outUnits)"
+        [hint]="periodLabel()"
+        tone="danger"
+      />
+      <app-stat-card
+        icon="notification_important"
+        label="Empty lines"
+        [value]="workspace.outOfStockLines().length + ''"
+        hint="Lines at zero quantity"
+        tone="warning"
+      />
+    </div>
+
+    <div class="kora-grid-2">
+      <section class="kora-panel kora-card" aria-labelledby="cat-report-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="cat-report-title">Volume by category</h2>
+            <p>Share of units on hand across product categories.</p>
+          </div>
+          <span class="kora-tag kora-tag--neutral">
+            {{ categoryRows().length }} categories
+          </span>
+        </div>
+
+        @if (categoryRows().length) {
+          <ul class="valuation-list">
+            @for (row of categoryRows(); track row.category) {
+              <li class="valuation">
+                <div class="valuation__top">
+                  <span class="valuation__name">{{ row.category }}</span>
+                  <span class="valuation__value">
+                    {{ number(row.quantity) }} units
+                  </span>
+                </div>
+                <div
+                  class="kora-progress"
+                  role="progressbar"
+                  [attr.aria-label]="row.category + ' share of stock'"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-valuenow]="row.share"
+                >
+                  <span
+                    class="kora-progress__bar"
+                    [style.width.%]="row.share"
+                  ></span>
+                </div>
+                <p class="valuation__meta">
+                  {{ percent(row.share) }} of total units
+                </p>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="kora-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              inventory_2
+            </span>
+            <strong>No stocked units yet</strong>
+            <span>Open stock lines for variants to see category distribution.</span>
+          </div>
+        }
+      </section>
+
+      <section class="kora-panel kora-card" aria-labelledby="movement-mix-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="movement-mix-title">Movement mix</h2>
+            <p>Inbound vs outbound activity during the selected period.</p>
+          </div>
+          <span class="kora-tag kora-tag--primary">
+            {{ periodStats().count }} movements
+          </span>
+        </div>
+
+        @if (periodStats().count > 0) {
+          <ul class="mix-list">
+            @for (row of movementMix(); track row.type) {
+              <li class="mix">
+                <span
+                  class="mix__icon"
+                  [class]="'mix__icon mix__icon--' + row.tone"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    {{ row.icon }}
+                  </span>
+                </span>
+                <div class="mix__body">
+                  <div class="mix__top">
+                    <span class="mix__label">{{ row.label }}</span>
+                    <span class="mix__count">
+                      {{ row.count }} ({{ number(row.units) }} units)
+                    </span>
+                  </div>
+                  <div
+                    class="kora-progress"
+                    role="progressbar"
+                    [attr.aria-label]="row.label + ' share of movements'"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="row.width"
+                  >
+                    <span
+                      class="kora-progress__bar"
+                      [style.width.%]="row.width"
+                    ></span>
+                  </div>
+                  <p class="mix__meta">{{ percent(row.share) }} of movements</p>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="kora-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              history
+            </span>
+            <strong>No movements in this period</strong>
+            <span>Choose a longer period or record a movement.</span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="kora-panel kora-card" aria-labelledby="stores-report-title">
+      <div class="kora-panel__head">
+        <div>
+          <h2 id="stores-report-title">Stock by store</h2>
+          <p>Active stock lines, variants, and quantities per location.</p>
+        </div>
+        <span class="kora-tag kora-tag--neutral">
+          {{ storeRows().length }} locations
+        </span>
+      </div>
+
+      <div class="kora-table-wrap">
+        <table class="kora-table">
+          <thead>
+            <tr>
+              <th scope="col">Store</th>
+              <th scope="col">Location</th>
+              <th scope="col" class="numeric">Variants</th>
+              <th scope="col" class="numeric">Stock lines</th>
+              <th scope="col" class="numeric">Empty lines</th>
+              <th scope="col" class="numeric">Units</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of storeRows(); track row.store.id) {
+              <tr>
+                <td>
+                  <strong>{{ row.store.name || row.store.location }}</strong>
+                </td>
+                <td>{{ row.store.location }}</td>
+                <td class="numeric">{{ row.variants }}</td>
+                <td class="numeric">{{ row.stockLines }}</td>
+                <td class="numeric">{{ row.emptyLines }}</td>
+                <td class="numeric">{{ number(row.units) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="kora-panel kora-card" aria-labelledby="catalogue-report-title">
+      <div class="kora-panel__head">
+        <div>
+          <h2 id="catalogue-report-title">Catalogue readiness</h2>
+          <p>Products and variants awaiting stock assignment.</p>
+        </div>
+      </div>
+
+      <div class="trace-grid">
+        <div class="trace-item">
+          <span class="kora-icon-square">
+            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+          </span>
+          <div>
+            <strong>{{ workspace.products().length }}</strong>
+            <span>products</span>
+          </div>
+        </div>
+        <div class="trace-item">
+          <span class="kora-icon-square">
+            <span class="material-symbols-outlined" aria-hidden="true">style</span>
+          </span>
+          <div>
+            <strong>{{ workspace.totalVariants() }}</strong>
+            <span>variants</span>
+          </div>
+        </div>
+        <div class="trace-item">
+          <span class="kora-icon-square kora-icon-square--warning">
+            <span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>
+          </span>
+          <div>
+            <strong>{{ workspace.productsWithoutVariants().length }}</strong>
+            <span>products without variants</span>
+          </div>
+        </div>
+        <div class="trace-item">
+          <span class="kora-icon-square kora-icon-square--warning">
+            <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
+          </span>
+          <div>
+            <strong>{{ workspace.unstockedVariants().length }}</strong>
+            <span>unstocked variants</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+</div>

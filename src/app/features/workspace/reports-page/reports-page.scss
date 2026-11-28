@@ -1,0 +1,179 @@
+:host {
+  display: block;
+}
+
+.period-field {
+  min-width: 9rem;
+}
+
+// ---------------------------------------------------------------------------
+// Valuation by category
+// ---------------------------------------------------------------------------
+.valuation-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.valuation {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.valuation__top {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.valuation__name {
+  color: var(--kora-ink);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.valuation__value {
+  color: var(--kora-ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.valuation__meta {
+  color: var(--kora-muted);
+  font-size: 0.71rem;
+}
+
+// ---------------------------------------------------------------------------
+// Movement mix
+// ---------------------------------------------------------------------------
+.mix-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mix {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.mix__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: var(--kora-primary-soft);
+  color: var(--kora-primary);
+}
+
+.mix__icon .material-symbols-outlined {
+  font-size: 1.1rem;
+}
+
+.mix__icon--success {
+  background: var(--kora-success-soft);
+  color: var(--kora-success);
+}
+
+.mix__icon--warning {
+  background: var(--kora-warning-soft);
+  color: var(--kora-warning);
+}
+
+.mix__icon--danger {
+  background: var(--kora-danger-soft);
+  color: var(--kora-danger);
+}
+
+.mix__icon--neutral {
+  background: var(--kora-primary-soft);
+  color: var(--kora-ink-soft);
+}
+
+.mix__body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.mix__top {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.mix__label {
+  color: var(--kora-ink);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.mix__count {
+  color: var(--kora-ink-soft);
+  font-size: 0.79rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mix__meta {
+  color: var(--kora-muted);
+  font-size: 0.7rem;
+}
+
+// ---------------------------------------------------------------------------
+// Store table
+// ---------------------------------------------------------------------------
+.kora-table td small {
+  color: var(--kora-muted);
+  font-size: 0.7rem;
+}
+
+// ---------------------------------------------------------------------------
+// Traceability
+// ---------------------------------------------------------------------------
+.trace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.85rem;
+}
+
+.trace-item {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--kora-border);
+  border-radius: var(--kora-radius-md);
+}
+
+.trace-item > div {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.trace-item strong {
+  color: var(--kora-ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.trace-item span:last-child {
+  color: var(--kora-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}

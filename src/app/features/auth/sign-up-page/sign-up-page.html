@@ -1,0 +1,200 @@
+<app-auth-layout>
+  <header class="auth-head">
+    <p class="eyebrow">Create account</p>
+    <h2>Sign up for Kora</h2>
+    <p class="auth-head__sub">
+      We will email you a verification code to confirm your address.
+    </p>
+  </header>
+
+  @if (error(); as errorText) {
+    <div class="status-banner status-banner--error auth-banner" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>
+        {{ errorText }}
+        @if (accountExists()) {
+          <a
+            class="banner-link"
+            routerLink="/login"
+            [queryParams]="{ email: model().email }"
+          >
+            Go to sign in
+          </a>
+        }
+      </span>
+    </div>
+  }
+
+  <form class="auth-form" (submit)="onSubmit($event)" novalidate>
+    <mat-form-field
+      appearance="outline"
+      class="kora-field"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Full name</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">person</mat-icon>
+      <input
+        id="signup-name"
+        matInput
+        type="text"
+        [formField]="signUpForm.name"
+        autocomplete="name"
+        autocapitalize="words"
+        placeholder="Ada Lovelace"
+        [attr.aria-invalid]="nameError() ? 'true' : null"
+        [attr.aria-describedby]="nameError() ? 'signup-name-error' : null"
+      />
+    </mat-form-field>
+
+    @if (nameError(); as message) {
+      <p class="field-error" id="signup-name-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <mat-form-field
+      appearance="outline"
+      class="kora-field"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Email address</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">
+        alternate_email
+      </mat-icon>
+      <input
+        id="signup-email"
+        matInput
+        type="email"
+        [formField]="signUpForm.email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="none"
+        spellcheck="false"
+        placeholder="ada@example.com"
+        [attr.aria-invalid]="emailError() ? 'true' : null"
+        [attr.aria-describedby]="emailError() ? 'signup-email-error' : null"
+      />
+    </mat-form-field>
+
+    @if (emailError(); as message) {
+      <p class="field-error" id="signup-email-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <mat-form-field
+      appearance="outline"
+      class="kora-field"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Password</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
+      <input
+        id="signup-password"
+        matInput
+        [type]="showPassword() ? 'text' : 'password'"
+        [formField]="signUpForm.password"
+        autocomplete="new-password"
+        placeholder="At least 8 characters"
+        [attr.aria-invalid]="passwordError() ? 'true' : null"
+        [attr.aria-describedby]="
+          passwordError() ? 'signup-password-error' : 'signup-password-hint'
+        "
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        class="kora-icon-button"
+        (click)="togglePassword()"
+        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        [attr.aria-pressed]="showPassword()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">
+          {{ showPassword() ? "visibility_off" : "visibility" }}
+        </mat-icon>
+      </button>
+      <mat-hint id="signup-password-hint">
+        At least 8 characters, including one letter and one number.
+      </mat-hint>
+    </mat-form-field>
+
+    @if (passwordError(); as message) {
+      <p class="field-error" id="signup-password-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <mat-form-field
+      appearance="outline"
+      class="kora-field"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Confirm password</mat-label>
+      <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
+      <input
+        id="signup-confirm-password"
+        matInput
+        [type]="showConfirmPassword() ? 'text' : 'password'"
+        [formField]="signUpForm.confirmPassword"
+        autocomplete="new-password"
+        placeholder="Re-enter your password"
+        [attr.aria-invalid]="confirmPasswordError() ? 'true' : null"
+        [attr.aria-describedby]="
+          confirmPasswordError() ? 'signup-confirm-error' : null
+        "
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        class="kora-icon-button"
+        (click)="toggleConfirmPassword()"
+        [attr.aria-label]="
+          showConfirmPassword() ? 'Hide password' : 'Show password'
+        "
+        [attr.aria-pressed]="showConfirmPassword()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">
+          {{ showConfirmPassword() ? "visibility_off" : "visibility" }}
+        </mat-icon>
+      </button>
+    </mat-form-field>
+
+    @if (confirmPasswordError(); as message) {
+      <p class="field-error" id="signup-confirm-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <button
+      matButton="filled"
+      class="kora-cta auth-submit"
+      type="submit"
+      [disabled]="loading()"
+    >
+      @if (loading()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span aria-live="polite">Creating account…</span>
+      } @else {
+        <span>Create account</span>
+      }
+    </button>
+  </form>
+
+  <div class="auth-foot">
+    <p class="auth-switch">
+      Already have an account?
+      <a class="text-link" routerLink="/login">Sign in</a>
+    </p>
+
+    <p class="auth-foot__secure">
+      <span class="material-symbols-outlined" aria-hidden="true">info</span>
+      You will need access to this email address to finish verification.
+    </p>
+  </div>
+</app-auth-layout>

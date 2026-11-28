@@ -1,0 +1,172 @@
+<div class="kora-page onboarding">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Workspace setup</p>
+      <h1>Create an enterprise</h1>
+      <p class="kora-lede">
+        Every product catalogue, store, and stock ledger belongs to an
+        enterprise. Start with a name, currency, and at least one store
+        location.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <a matButton="outlined" class="kora-secondary kora-secondary--inline" routerLink="/app/dashboard">
+          Back to dashboard
+        </a>
+      </div>
+    }
+  </header>
+
+  @if (error(); as errorText) {
+    <div class="status-banner status-banner--error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorText }}</span>
+    </div>
+  }
+
+  <form class="kora-panel kora-card onboarding__card" (submit)="onSubmit($event)" novalidate>
+    <div class="onboarding__section">
+      <h2>Enterprise details</h2>
+      <p>You can update the name and reporting currency later in Settings.</p>
+    </div>
+
+    <div class="onboarding__fields">
+      <label class="kora-label" for="enterprise-name">
+        <span class="kora-label__text">Enterprise name</span>
+        <input
+          id="enterprise-name"
+          class="kora-input"
+          type="text"
+          [value]="name()"
+          (input)="onNameInput($event)"
+          placeholder="Atlas Distribution"
+          maxlength="255"
+          [attr.aria-invalid]="nameError() ? 'true' : null"
+          [attr.aria-describedby]="nameError() ? 'enterprise-name-error' : null"
+        />
+        @if (nameError(); as message) {
+          <span class="field-error" id="enterprise-name-error" role="alert">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span>{{ message }}</span>
+          </span>
+        }
+      </label>
+
+      <div class="kora-label">
+        <label class="kora-label__text" for="enterprise-currency">Currency (3-letter ISO)</label>
+        <input
+          id="enterprise-currency"
+          class="kora-input onboarding__currency-input"
+          type="text"
+          [value]="currency()"
+          (input)="onCurrencyInput($event)"
+          placeholder="USD"
+          maxlength="3"
+          [attr.aria-invalid]="currencyError() ? 'true' : null"
+          [attr.aria-describedby]="currencyError() ? 'enterprise-currency-error' : null"
+        />
+        <div class="onboarding__chips" role="group" aria-label="Common currencies">
+          @for (code of currencies; track code) {
+            <button
+              type="button"
+              class="kora-inline-btn"
+              [class.onboarding__chip--active]="currency() === code"
+              (click)="selectCurrency(code)"
+            >
+              {{ code }}
+            </button>
+          }
+        </div>
+        @if (currencyError(); as message) {
+          <span class="field-error" id="enterprise-currency-error" role="alert">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span>{{ message }}</span>
+          </span>
+        }
+      </div>
+    </div>
+
+    <hr class="onboarding__divider" />
+
+    <div class="kora-panel__head">
+      <div>
+        <h2>Initial stores</h2>
+        <p>Add at least one warehouse, boutique, or stockroom.</p>
+      </div>
+      <button type="button" class="kora-inline-btn" (click)="addStore()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        <span>Add store</span>
+      </button>
+    </div>
+
+    <div class="onboarding__stores">
+      @for (store of stores(); track store.id; let idx = $index) {
+        <div class="onboarding__store">
+          <div class="onboarding__store-head">
+            <span class="kora-tag kora-tag--neutral">Store {{ idx + 1 }}</span>
+            @if (stores().length > 1) {
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="removeStore(store.id)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                <span>Remove</span>
+              </button>
+            }
+          </div>
+
+          <div class="kora-dialog__row-2">
+            <label class="kora-label" [for]="'store-name-' + store.id">
+              <span class="kora-label__text">Store name (optional)</span>
+              <input
+                [id]="'store-name-' + store.id"
+                class="kora-input"
+                type="text"
+                [value]="store.name"
+                (input)="updateStoreName(store.id, $event)"
+                placeholder="Central Warehouse"
+                maxlength="255"
+              />
+            </label>
+
+            <label class="kora-label" [for]="'store-location-' + store.id">
+              <span class="kora-label__text">Location *</span>
+              <input
+                [id]="'store-location-' + store.id"
+                class="kora-input"
+                type="text"
+                [value]="store.location"
+                (input)="updateStoreLocation(store.id, $event)"
+                placeholder="Accra, Industrial Zone"
+                maxlength="255"
+                [attr.aria-invalid]="storeLocationError(store, idx) ? 'true' : null"
+                [attr.aria-describedby]="storeLocationError(store, idx) ? 'store-location-err-' + store.id : null"
+              />
+              @if (storeLocationError(store, idx); as message) {
+                <span class="field-error" [id]="'store-location-err-' + store.id" role="alert">
+                  <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                  <span>{{ message }}</span>
+                </span>
+              }
+            </label>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="onboarding__actions">
+      <button
+        matButton="filled"
+        class="kora-cta kora-cta--inline"
+        type="submit"
+        [disabled]="saving()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">add_business</mat-icon>
+        <span>{{ saving() ? "Creating enterprise…" : "Create enterprise" }}</span>
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,239 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Network</p>
+      <h1>Stores &amp; warehouses</h1>
+      <p class="kora-lede">
+        Stock lines, quantities, and locations inside
+        <strong>{{ workspace.activeEnterprise()?.name || "your workspace" }}</strong
+        >. Open stock lines or record movements directly per store.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="openStockForStore()"
+          [disabled]="workspace.variants().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add_box</mat-icon>
+          <span>Open stock</span>
+        </button>
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openCreateStore()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>Add store</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (actionError(); as errorText) {
+    <div class="status-banner status-banner--error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorText }}</span>
+    </div>
+  }
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ totals().stores }}</strong> locations
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ number(totals().units) }}</strong> units on hand
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ totals().stockLines }}</strong> stock lines
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ totals().emptyLines }}</strong> empty lines
+      </span>
+    </div>
+
+    <div class="store-grid">
+      @for (summary of summaries(); track summary.store.id) {
+        <article class="store-card kora-card">
+          <div class="store-card__head">
+            <span class="kora-icon-square" aria-hidden="true">
+              <span class="material-symbols-outlined">storefront</span>
+            </span>
+            <div class="store-card__title">
+              <h2>{{ summary.store.name || summary.store.location }}</h2>
+              <p>{{ summary.store.location }}</p>
+            </div>
+            @if (summary.emptyLines > 0) {
+              <span class="kora-tag kora-tag--warning">
+                {{ summary.emptyLines }} empty
+              </span>
+            } @else {
+              <span class="kora-tag kora-tag--success">Stocked</span>
+            }
+          </div>
+
+          <dl class="store-metrics">
+            <div>
+              <dt>Units</dt>
+              <dd>{{ number(summary.units) }}</dd>
+            </div>
+            <div>
+              <dt>Stock lines</dt>
+              <dd>{{ summary.stockLines }}</dd>
+            </div>
+            <div>
+              <dt>Variants</dt>
+              <dd>{{ summary.variants }}</dd>
+            </div>
+          </dl>
+
+          <div class="store-capacity">
+            <div class="store-capacity__head">
+              <span>Volume share</span>
+              <strong>{{ share(summary.units) }}%</strong>
+            </div>
+            <div
+              class="kora-progress"
+              role="progressbar"
+              [attr.aria-label]="
+                (summary.store.name || summary.store.location) + ' volume share'
+              "
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="share(summary.units)"
+            >
+              <span
+                class="kora-progress__bar"
+                [style.width.%]="share(summary.units)"
+              ></span>
+            </div>
+          </div>
+
+          <div class="store-card__actions">
+            <button
+              type="button"
+              class="kora-inline-btn"
+              (click)="openStockForStore(summary.store.id)"
+              [disabled]="workspace.variants().length === 0"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">add_box</span>
+              <span>Open stock</span>
+            </button>
+            <button
+              type="button"
+              class="kora-inline-btn"
+              (click)="openMovementForStore(summary.store.id)"
+              [disabled]="summary.stockLines === 0"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+              <span>Move</span>
+            </button>
+            <button
+              type="button"
+              class="kora-inline-btn"
+              (click)="openEditStore(summary.store)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              <span>Edit</span>
+            </button>
+
+            @if (confirmingDeleteId() === summary.store.id) {
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="confirmDelete(summary.store)"
+                [disabled]="deletingId() === summary.store.id"
+              >
+                {{ deletingId() === summary.store.id ? "Deleting…" : "Confirm delete" }}
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="cancelDelete()"
+                [disabled]="deletingId() === summary.store.id"
+              >
+                Cancel
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="requestDelete(summary.store.id)"
+                [disabled]="summaries().length <= 1"
+                [title]="
+                  summaries().length <= 1
+                    ? 'The last store of an enterprise cannot be deleted'
+                    : 'Delete store'
+                "
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                <span>Delete</span>
+              </button>
+            }
+          </div>
+
+          @if (stocksInStore(summary.store.id); as lines) {
+            <details class="store-stock-list">
+              <summary>Stock lines ({{ lines.length }})</summary>
+              @if (lines.length) {
+                <ul>
+                  @for (line of lines; track line.id) {
+                    <li>
+                      <span class="store-stock-item">
+                        <strong>{{ line.productName }}</strong> · {{ line.variantName }}
+                        <small>{{ line.sku }}</small>
+                      </span>
+                      <span class="store-stock-controls">
+                        <span class="store-stock-qty">
+                          {{ quantity(line.quantity, line.unit) }}
+                        </span>
+                        <button
+                          type="button"
+                          class="kora-inline-btn"
+                          (click)="openMovementForStore(summary.store.id, line.id, 'IN')"
+                          aria-label="Stock in for {{ line.variantName }}"
+                        >
+                          +In
+                        </button>
+                        <button
+                          type="button"
+                          class="kora-inline-btn"
+                          (click)="openMovementForStore(summary.store.id, line.id, 'OUT')"
+                          [disabled]="line.quantity <= 0"
+                          aria-label="Stock out for {{ line.variantName }}"
+                        >
+                          -Out
+                        </button>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="store-stock-empty">No variants stocked here yet.</p>
+              }
+            </details>
+          }
+
+          <a
+            class="kora-link"
+            routerLink="/app/movements"
+            [queryParams]="{ store: summary.store.id }"
+          >
+            View store movements
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        </article>
+      }
+    </div>
+  }
+</div>

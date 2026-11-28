@@ -1,0 +1,190 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Traceability ledger</p>
+      <h1>Stock movements</h1>
+      <p class="kora-lede">
+        Every inbound and outbound stock movement across
+        <strong>{{ workspace.activeEnterprise()?.name || "your workspace" }}</strong
+        >.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openRecordDialog()"
+          [disabled]="workspace.stocks().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>Record movement</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ filtered().length }}</strong> movements
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ number(totals().entries) }}</strong> units in
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ number(totals().exits) }}</strong> units out
+      </span>
+    </div>
+
+    <section class="kora-toolbar" aria-label="Filter movements">
+      <label class="kora-label kora-toolbar__grow">
+        <span class="kora-label__text">Search</span>
+        <span class="kora-search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input
+            class="kora-input"
+            type="search"
+            placeholder="Product, variant, SKU, or store"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Direction</span>
+        <select
+          class="kora-select"
+          [value]="directionFilter()"
+          (change)="onDirectionChange($event)"
+        >
+          <option value="all">All movements</option>
+          @for (dir of directions; track dir) {
+            <option [value]="dir">{{ meta[dir].label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Store</span>
+        <select
+          class="kora-select"
+          [value]="storeFilter()"
+          (change)="onStoreChange($event)"
+        >
+          <option value="all">All stores</option>
+          @for (store of workspace.stores(); track store.id) {
+            <option [value]="store.id">{{ store.name || store.location }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    @if (groups().length) {
+      <div class="ledger">
+        @for (group of groups(); track group.label; let index = $index) {
+          <section class="day" [attr.aria-labelledby]="'day-' + index">
+            <div class="day__head">
+              <h2 class="day__title" [id]="'day-' + index">{{ group.label }}</h2>
+              <span class="day__count">
+                {{ group.rows.length }}
+                {{ group.rows.length === 1 ? "movement" : "movements" }}
+              </span>
+            </div>
+
+            <ul class="ledger__list">
+              @for (row of group.rows; track row.movement.id) {
+                <li class="movement">
+                  <span
+                    class="movement__icon"
+                    [class]="
+                      'movement__icon movement__icon--' + meta[row.movement.type].tone
+                    "
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                      {{ meta[row.movement.type].icon }}
+                    </span>
+                  </span>
+
+                  <div class="movement__body">
+                    <p class="movement__title">
+                      {{ row.stock.productName }} · {{ row.stock.variantName }}
+                      <span
+                        class="kora-tag"
+                        [class]="
+                          'kora-tag kora-tag--' + meta[row.movement.type].tone
+                        "
+                      >
+                        {{ meta[row.movement.type].label }}
+                      </span>
+                    </p>
+
+                    <p class="movement__meta">
+                      {{ row.store.name || row.store.location }} ({{
+                        row.store.location
+                      }}) · {{ row.stock.sku }} ·
+                      {{ dateTime(row.movement.occurredAt) }} ({{
+                        relative(row.movement.occurredAt)
+                      }})
+                    </p>
+                  </div>
+
+                  <span
+                    class="movement__qty"
+                    [class]="
+                      'movement__qty movement__qty--' + tone(row.movement.type)
+                    "
+                  >
+                    {{ quantity(row.movement) }} {{ unitShort(row.stock.unit) }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    } @else {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        <strong>
+          {{
+            hasFilters()
+              ? "No movements match these filters"
+              : "No movements recorded yet"
+          }}
+        </strong>
+        <span>
+          {{
+            hasFilters()
+              ? "Reset the filters to see the full ledger."
+              : "Open a stock line in a store and record your first movement."
+          }}
+        </span>
+        @if (hasFilters()) {
+          <button
+            matButton="outlined"
+            class="kora-secondary kora-secondary--inline"
+            type="button"
+            (click)="clearFilters()"
+          >
+            Reset filters
+          </button>
+        } @else if (workspace.stocks().length > 0) {
+          <button
+            matButton="filled"
+            class="kora-cta kora-cta--inline"
+            type="button"
+            (click)="openRecordDialog()"
+          >
+            Record movement
+          </button>
+        }
+      </div>
+    }
+  }
+</div>
