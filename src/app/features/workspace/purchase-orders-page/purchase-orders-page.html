@@ -1,0 +1,454 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Procurement</p>
+      <h1>Purchase orders</h1>
+      <p class="kora-lede">
+        Raise supplier orders, track what has arrived, and receive stock into
+        <strong>{{
+          workspace.activeEnterprise()?.name || "your workspace"
+        }}</strong
+        >.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openOrderDialog()"
+          [disabled]="workspace.stores().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>New order</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state
+    title="Set up purchase orders"
+    description="Create an enterprise and a store first, then add suppliers and product variants to build an order."
+  />
+
+  @if (workspace.hasEnterprises()) {
+    @if (orders.error(); as errorText) {
+      <div class="status-banner status-banner--error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    @if (suppliers.error(); as errorText) {
+      <div class="status-banner status-banner--error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    @if (orders.loading()) {
+      <p class="results" aria-live="polite">Loading purchase orders…</p>
+    }
+
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ summary().count }}</strong> orders
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ money(summary().ordered) }}</strong> ordered
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ money(summary().received) }}</strong> received
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ money(summary().outstanding) }}</strong> outstanding
+      </span>
+    </div>
+
+    <section class="kora-toolbar" aria-label="Filter purchase orders">
+      <label class="kora-label" for="po-store">
+        <span class="kora-label__text">Store</span>
+        <select
+          id="po-store"
+          class="kora-select"
+          [value]="storeId()"
+          (change)="onStoreChange($event)"
+        >
+          @for (store of workspace.stores(); track store.id) {
+            <option [value]="store.id">
+              {{ store.name || store.location }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label" for="po-status">
+        <span class="kora-label__text">Status</span>
+        <select
+          id="po-status"
+          class="kora-select"
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+        >
+          <option value="all">All statuses</option>
+          @for (option of statuses; track option) {
+            <option [value]="option">{{ status(option).label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label kora-toolbar__grow" for="po-search">
+        <span class="kora-label__text">Search</span>
+        <span class="kora-search">
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >search</span
+          >
+          <input
+            id="po-search"
+            class="kora-input"
+            type="search"
+            placeholder="Reference, supplier, store, or SKU"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+    </section>
+
+    <p class="results" aria-live="polite">
+      Showing {{ filtered().length }} of {{ orders.orders().length }} orders
+      across all stores
+    </p>
+
+    @if (filtered().length) {
+      <div class="kora-table-wrap">
+        <table class="kora-table">
+          <caption class="sr-only">
+            Purchase orders in this store
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Supplier</th>
+              <th scope="col">Store</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="numeric">Total</th>
+              <th scope="col" class="numeric">Lines</th>
+              <th scope="col">Received</th>
+              <th scope="col">Date</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filtered(); track order.id) {
+              <tr>
+                <td>
+                  <strong>{{ order.reference }}</strong>
+                </td>
+                <td>{{ supplierName(order.supplierId) }}</td>
+                <td>{{ storeName(order.storeId) }}</td>
+                <td>
+                  <span
+                    [class]="'kora-tag kora-tag--' + status(order.status).tone"
+                  >
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{ status(order.status).icon }}</span
+                    >
+                    {{ status(order.status).label }}
+                  </span>
+                </td>
+                <td class="numeric">{{ money(order.totalAmount) }}</td>
+                <td class="numeric">{{ order.lines.length }}</td>
+                <td>
+                  @let p = progress(order);
+                  <span class="progress-cell">
+                    <span
+                      class="kora-progress"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      [attr.aria-valuenow]="p.percent"
+                      [attr.aria-label]="
+                        'Receipt progress for ' + order.reference
+                      "
+                    >
+                      <span
+                        class="kora-progress__bar"
+                        [class.kora-progress__bar--success]="
+                          order.status === 'RECEIVED'
+                        "
+                        [style.width.%]="p.percent"
+                      ></span>
+                    </span>
+                    <span class="progress-label">
+                      {{ number(p.received) }} / {{ number(p.total) }}
+                    </span>
+                  </span>
+                </td>
+                <td>{{ date(order.orderDate) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="toggleOrder(order.id)"
+                    [attr.aria-expanded]="expandedOrderId() === order.id"
+                    [attr.aria-label]="
+                      (expandedOrderId() === order.id ? 'Hide' : 'View') +
+                      ' details for ' +
+                      order.reference
+                    "
+                  >
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{
+                        expandedOrderId() === order.id
+                          ? "expand_less"
+                          : "expand_more"
+                      }}</span
+                    >
+                    <span>View</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="openOrderDialog(order)"
+                    [attr.aria-label]="'Edit order ' + order.reference"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >edit</span
+                    >
+                    <span>Edit</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ hasFilters() ? "search_off" : "receipt_long" }}
+        </span>
+        <strong>
+          {{
+            hasFilters()
+              ? "No purchase orders match these filters"
+              : "No purchase orders yet"
+          }}
+        </strong>
+        <span>
+          {{
+            hasFilters()
+              ? "Try a different search term or status."
+              : "Create a purchase order to start receiving stock from suppliers."
+          }}
+        </span>
+        @if (hasFilters()) {
+          <button
+            matButton="outlined"
+            class="kora-secondary kora-secondary--inline"
+            type="button"
+            (click)="clearFilters()"
+          >
+            Reset filters
+          </button>
+        } @else {
+          <button
+            matButton="filled"
+            class="kora-cta kora-cta--inline"
+            type="button"
+            (click)="openOrderDialog()"
+            [disabled]="workspace.stores().length === 0"
+          >
+            New order
+          </button>
+        }
+      </div>
+    }
+
+    @if (selectedOrder(); as order) {
+      <section
+        class="kora-card kora-panel order-detail"
+        id="order-detail"
+        [attr.aria-label]="'Details for purchase order ' + order.reference"
+      >
+        <div class="kora-panel__head">
+          <div>
+            <h2>{{ order.reference }}</h2>
+            <p>
+              {{ supplierName(order.supplierId) }} ·
+              {{ storeName(order.storeId) }} · Ordered
+              {{ dateTime(order.orderDate) }}
+            </p>
+          </div>
+          <div class="kora-page-actions">
+            <span [class]="'kora-tag kora-tag--' + status(order.status).tone">
+              <span class="material-symbols-outlined" aria-hidden="true">{{
+                status(order.status).icon
+              }}</span>
+              {{ status(order.status).label }}
+            </span>
+            <button
+              type="button"
+              class="kora-dialog__close"
+              aria-label="Close order details"
+              (click)="expandedOrderId.set(null)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >close</span
+              >
+            </button>
+          </div>
+        </div>
+
+        <div class="kora-summary">
+          <span class="kora-summary__item">
+            <strong>{{ money(order.totalAmount) }}</strong> ordered
+          </span>
+          @if (order.expectedDate) {
+            <span class="kora-summary__item">
+              Expected {{ date(order.expectedDate) }}
+            </span>
+          }
+          <span class="kora-summary__item">
+            <strong>{{ order.lines.length }}</strong>
+            {{ order.lines.length === 1 ? "line" : "lines" }}
+          </span>
+        </div>
+
+        @if (order.notes) {
+          <p class="detail-notes">{{ order.notes }}</p>
+        } @else {
+          <p class="detail-notes">No notes were added to this order.</p>
+        }
+
+        <div class="kora-table-wrap">
+          <table class="kora-table">
+            <caption class="sr-only">
+              Lines for purchase order
+              {{
+                order.reference
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Variant</th>
+                <th scope="col">SKU</th>
+                <th scope="col" class="numeric">Quantity</th>
+                <th scope="col" class="numeric">Received</th>
+                <th scope="col" class="numeric">Unit cost</th>
+                <th scope="col" class="numeric">Line total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of order.lines; track line.id) {
+                <tr>
+                  <td>
+                    <strong>{{ line.variantName }}</strong>
+                  </td>
+                  <td>{{ line.sku }}</td>
+                  <td class="numeric">{{ number(line.quantity) }}</td>
+                  <td class="numeric">{{ number(line.receivedQuantity) }}</td>
+                  <td class="numeric">{{ money(line.unitCost) }}</td>
+                  <td class="numeric">{{ money(line.lineTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kora-page-actions detail-actions">
+          @switch (order.status) {
+            @case ("DRAFT") {
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openOrderDialog(order)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >edit</span
+                >
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="runAction(order, 'send')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >send</span
+                >
+                <span>Send</span>
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="runAction(order, 'cancel')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >block</span
+                >
+                <span>Cancel</span>
+              </button>
+            }
+            @case ("SENT") {
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openReceiveDialog(order)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >local_shipping</span
+                >
+                <span>Receive</span>
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="runAction(order, 'cancel')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >block</span
+                >
+                <span>Cancel</span>
+              </button>
+            }
+            @case ("PARTIALLY_RECEIVED") {
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openReceiveDialog(order)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >local_shipping</span
+                >
+                <span>Receive</span>
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="runAction(order, 'cancel')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >block</span
+                >
+                <span>Cancel</span>
+              </button>
+            }
+            @default {
+              <span class="kora-tag kora-tag--neutral">
+                No further actions are available for this order.
+              </span>
+            }
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

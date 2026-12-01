@@ -1,0 +1,206 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Procurement</p>
+      <h1>Suppliers</h1>
+      <p class="kora-lede">
+        Keep the vendor directory for
+        <strong>{{
+          workspace.activeEnterprise()?.name || "your workspace"
+        }}</strong>
+        current so purchase orders reference the right contact.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openSupplierDialog()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>Add supplier</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state
+    title="Set up your supplier directory"
+    description="Create an enterprise first, then add the vendors you purchase stock from."
+  />
+
+  @if (workspace.hasEnterprises()) {
+    @if (suppliers.error(); as errorText) {
+      <div class="status-banner status-banner--error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    @if (suppliers.loading()) {
+      <p class="results" aria-live="polite">Loading suppliers…</p>
+    }
+
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ summary().total }}</strong> suppliers
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ summary().active }}</strong> active
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ summary().inactive }}</strong> inactive
+      </span>
+    </div>
+
+    <section class="kora-toolbar" aria-label="Filter suppliers">
+      <label class="kora-label kora-toolbar__grow" for="supplier-search">
+        <span class="kora-label__text">Search</span>
+        <span class="kora-search">
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >search</span
+          >
+          <input
+            id="supplier-search"
+            class="kora-input"
+            type="search"
+            placeholder="Name, code, contact, email, or phone"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+
+      <label class="kora-label" for="supplier-active-filter">
+        <span class="kora-label__text">Status</span>
+        <select
+          id="supplier-active-filter"
+          class="kora-select"
+          [value]="activeFilter()"
+          (change)="onActiveFilterChange($event)"
+        >
+          <option value="all">All suppliers</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="results" aria-live="polite">
+      Showing {{ filtered().length }} of {{ suppliers.suppliers().length }}
+      suppliers
+    </p>
+
+    @if (filtered().length) {
+      <div class="kora-table-wrap">
+        <table class="kora-table">
+          <caption class="sr-only">
+            Supplier directory
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Supplier</th>
+              <th scope="col">Code</th>
+              <th scope="col">Contact</th>
+              <th scope="col">Email</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (supplier of filtered(); track supplier.id) {
+              <tr>
+                <td>
+                  <strong>{{ supplier.name }}</strong>
+                </td>
+                <td>{{ supplier.code || "—" }}</td>
+                <td>{{ supplier.contactName || "—" }}</td>
+                <td>{{ supplier.email || "—" }}</td>
+                <td>{{ supplier.phone || "—" }}</td>
+                <td>
+                  <span
+                    [class]="
+                      'kora-tag ' +
+                      (supplier.isActive
+                        ? 'kora-tag--success'
+                        : 'kora-tag--neutral')
+                    "
+                  >
+                    {{ supplier.isActive ? "Active" : "Inactive" }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="openSupplierDialog(supplier)"
+                    [attr.aria-label]="'Edit supplier ' + supplier.name"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >edit</span
+                    >
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="kora-inline-btn kora-inline-btn--danger"
+                    (click)="removeSupplier(supplier)"
+                    [attr.aria-label]="'Delete supplier ' + supplier.name"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >delete</span
+                    >
+                    <span>Delete</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ hasFilters() ? "search_off" : "people_outline" }}
+        </span>
+        <strong>
+          {{
+            hasFilters()
+              ? "No suppliers match these filters"
+              : "No suppliers yet"
+          }}
+        </strong>
+        <span>
+          {{
+            hasFilters()
+              ? "Try a different search term or status."
+              : "Add your first supplier to start creating purchase orders."
+          }}
+        </span>
+        @if (hasFilters()) {
+          <button
+            matButton="outlined"
+            class="kora-secondary kora-secondary--inline"
+            type="button"
+            (click)="clearFilters()"
+          >
+            Reset filters
+          </button>
+        } @else {
+          <button
+            matButton="filled"
+            class="kora-cta kora-cta--inline"
+            type="button"
+            (click)="openSupplierDialog()"
+          >
+            Add first supplier
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

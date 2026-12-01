@@ -1,0 +1,355 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Stocktaking</p>
+      <h1>Stock counts</h1>
+      <p class="kora-lede">
+        Count stock in each store, review the variance, and post the result to
+        <strong>{{
+          workspace.activeEnterprise()?.name || "your workspace"
+        }}</strong
+        >.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openInventoryDialog()"
+          [disabled]="!storeId()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>New count</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    @if (inventoriesService.error(); as errorText) {
+      <div class="status-banner status-banner--error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    @if (inventoriesService.loading()) {
+      <div
+        class="status-banner status-banner--info"
+        role="status"
+        aria-busy="true"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+        <span>Loading stock counts…</span>
+      </div>
+    }
+
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ summary().sessions }}</strong> sessions
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ summary().lines }}</strong> lines
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ varianceLabel(summary().variance) }}</strong> total variance
+      </span>
+    </div>
+
+    <section class="kora-toolbar" aria-label="Filter stock counts">
+      <label class="kora-label kora-toolbar__grow">
+        <span class="kora-label__text">Search</span>
+        <span class="kora-search">
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >search</span
+          >
+          <input
+            class="kora-input"
+            type="search"
+            placeholder="Reference, variant, or SKU"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Store</span>
+        <select
+          class="kora-select"
+          [value]="storeId()"
+          (change)="onStoreChange($event)"
+        >
+          @for (store of workspace.stores(); track store.id) {
+            <option [value]="store.id">
+              {{ store.name || store.location }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Status</span>
+        <select
+          class="kora-select"
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+        >
+          <option value="all">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ meta(status).label }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    <p class="results" aria-live="polite">
+      Showing {{ filtered().length }} of
+      {{ inventoriesService.inventories().length }} sessions
+      @if (selectedStoreName()) {
+        in {{ selectedStoreName() }}
+      }
+    </p>
+
+    @if (filtered().length) {
+      <div class="kora-table-wrap">
+        <table class="kora-table">
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Store</th>
+              <th scope="col">Status</th>
+              <th scope="col">Counted</th>
+              <th scope="col" class="numeric">Lines</th>
+              <th scope="col" class="numeric">Variance</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inventory of filtered(); track inventory.id) {
+              <tr [class.row-selected]="selectedId() === inventory.id">
+                <td>
+                  <strong>{{ inventory.reference }}</strong>
+                </td>
+                <td>{{ selectedStoreName() || "—" }}</td>
+                <td>
+                  <span
+                    class="kora-tag"
+                    [class]="
+                      'kora-tag kora-tag--' + meta(inventory.status).tone
+                    "
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                      {{ meta(inventory.status).icon }}
+                    </span>
+                    {{ meta(inventory.status).label }}
+                  </span>
+                </td>
+                <td>{{ dateTime(inventory.countedAt) }}</td>
+                <td class="numeric">{{ inventory.lines.length }}</td>
+                <td class="numeric">
+                  <span
+                    class="kora-tag"
+                    [class]="
+                      'kora-tag kora-tag--' +
+                      varianceTone(inventoryVariance(inventory))
+                    "
+                  >
+                    {{ varianceLabel(inventoryVariance(inventory)) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="row-actions">
+                    <button
+                      type="button"
+                      class="kora-inline-btn"
+                      [attr.aria-expanded]="selectedId() === inventory.id"
+                      [attr.aria-controls]="
+                        selectedId() === inventory.id
+                          ? 'inventory-detail'
+                          : null
+                      "
+                      [attr.aria-label]="
+                        (selectedId() === inventory.id ? 'Hide' : 'View') +
+                        ' count ' +
+                        inventory.reference
+                      "
+                      (click)="toggleSelected(inventory.id)"
+                    >
+                      {{ selectedId() === inventory.id ? "Hide" : "View" }}
+                    </button>
+                    @if (inventory.status === "DRAFT") {
+                      <button
+                        type="button"
+                        class="kora-inline-btn"
+                        [attr.aria-label]="'Edit count ' + inventory.reference"
+                        (click)="openInventoryDialog(inventory)"
+                      >
+                        Edit
+                      </button>
+                    }
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (selected(); as inventory) {
+        <section
+          id="inventory-detail"
+          class="kora-card kora-panel detail"
+          [attr.aria-label]="'Details for count ' + inventory.reference"
+        >
+          <div class="kora-panel__head">
+            <div>
+              <h2>{{ inventory.reference }}</h2>
+              <p>
+                {{ selectedStoreName() || "Store" }} · Counted
+                {{ dateTime(inventory.countedAt) }} · Variance
+                {{ varianceLabel(inventoryVariance(inventory)) }}
+              </p>
+            </div>
+            <div class="kora-page-actions">
+              @if (inventory.status === "DRAFT") {
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openInventoryDialog(inventory)"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  [disabled]="busyId() === inventory.id"
+                  (click)="runAction(inventory, 'start')"
+                >
+                  Start count
+                </button>
+                <button
+                  type="button"
+                  class="kora-inline-btn kora-inline-btn--danger"
+                  [disabled]="busyId() === inventory.id"
+                  (click)="runAction(inventory, 'cancel')"
+                >
+                  Cancel count
+                </button>
+              } @else if (inventory.status === "IN_PROGRESS") {
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  [disabled]="busyId() === inventory.id"
+                  (click)="runAction(inventory, 'complete')"
+                >
+                  Complete
+                </button>
+                <button
+                  type="button"
+                  class="kora-inline-btn kora-inline-btn--danger"
+                  [disabled]="busyId() === inventory.id"
+                  (click)="runAction(inventory, 'cancel')"
+                >
+                  Cancel count
+                </button>
+              }
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="closeDetail()"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+
+          @if (inventory.notes) {
+            <p class="detail__notes">{{ inventory.notes }}</p>
+          }
+
+          @if (inventory.lines.length) {
+            <div class="kora-table-wrap">
+              <table class="kora-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Variant</th>
+                    <th scope="col">SKU</th>
+                    <th scope="col" class="numeric">Expected</th>
+                    <th scope="col" class="numeric">Counted</th>
+                    <th scope="col" class="numeric">Variance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (line of inventory.lines; track line.id) {
+                    <tr>
+                      <td>{{ line.variantName }}</td>
+                      <td>{{ line.sku }}</td>
+                      <td class="numeric">
+                        {{ number(line.expectedQuantity) }}
+                      </td>
+                      <td class="numeric">
+                        {{ number(line.countedQuantity) }}
+                      </td>
+                      <td class="numeric">
+                        <span
+                          class="kora-tag"
+                          [class]="
+                            'kora-tag kora-tag--' +
+                            varianceTone(line.varianceQuantity)
+                          "
+                        >
+                          {{ varianceLabel(line.varianceQuantity) }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="kora-empty">
+              <strong>No lines on this count</strong>
+              <span>Edit the count to add the variants you need to count.</span>
+            </div>
+          }
+        </section>
+      }
+    } @else {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ hasFilters() ? "search_off" : "fact_check" }}
+        </span>
+        <strong>
+          {{
+            hasFilters()
+              ? "No counts match these filters"
+              : "No stock counts yet"
+          }}
+        </strong>
+        <span>
+          {{
+            hasFilters()
+              ? "Try a different search term or reset the filters."
+              : "Create a count to compare counted stock with what the system expects."
+          }}
+        </span>
+        @if (hasFilters()) {
+          <button
+            matButton="outlined"
+            class="kora-secondary kora-secondary--inline"
+            type="button"
+            (click)="clearFilters()"
+          >
+            Reset filters
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

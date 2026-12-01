@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.results {
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+}
+
+.progress-cell {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 6.5rem;
+}
+
+.progress-label {
+  color: var(--kora-ink-soft);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-detail {
+  border-color: var(--kora-border-strong);
+}
+
+.detail-notes {
+  color: var(--kora-ink-soft);
+  font-size: var(--kora-text-small);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.detail-actions {
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--kora-border);
+}

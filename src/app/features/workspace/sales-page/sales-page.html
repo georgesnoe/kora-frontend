@@ -1,0 +1,457 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Commerce</p>
+      <h1>Sales</h1>
+      <p class="kora-lede">
+        Record sales, complete fulfilment, and track payments for
+        <strong>{{
+          workspace.activeEnterprise()?.name || "your workspace"
+        }}</strong
+        >. Select a sale to review its lines and payments.
+      </p>
+    </div>
+
+    @if (workspace.hasEnterprises()) {
+      <div class="kora-page-actions">
+        <button
+          matButton="outlined"
+          class="kora-secondary kora-secondary--inline"
+          type="button"
+          (click)="refresh()"
+          [disabled]="salesService.loading()"
+        >
+          <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <button
+          matButton="filled"
+          class="kora-cta kora-cta--inline"
+          type="button"
+          (click)="openSaleDialog()"
+          [disabled]="!effectiveStoreId() || workspace.variants().length === 0"
+        >
+          <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+          <span>New sale</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ summary().count }}</strong> sales
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ money(summary().revenue, workspace.currency()) }}</strong>
+        completed revenue
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{
+          money(summary().outstanding, workspace.currency())
+        }}</strong>
+        outstanding
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ storeStockCount() }}</strong> stock lines in store
+      </span>
+    </div>
+
+    <section class="kora-toolbar" aria-label="Filter sales">
+      <label class="kora-label">
+        <span class="kora-label__text">Store</span>
+        <select
+          class="kora-select"
+          [value]="effectiveStoreId()"
+          (change)="onStoreChange($event)"
+        >
+          @for (store of workspace.stores(); track store.id) {
+            <option [value]="store.id">
+              {{ store.name || store.location }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label kora-toolbar__grow">
+        <span class="kora-label__text">Search</span>
+        <span class="kora-search">
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >search</span
+          >
+          <input
+            class="kora-input"
+            type="search"
+            placeholder="Reference, customer, or variant"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Status</span>
+        <select
+          class="kora-select"
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+        >
+          <option value="all">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ statusMeta(status).label }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    @if (salesService.error(); as errorText) {
+      <div class="status-banner status-banner--error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    @if (salesService.loading()) {
+      <p class="results" aria-live="polite">Loading sales…</p>
+    }
+
+    @if (filtered().length) {
+      <div class="kora-table-wrap">
+        <table class="kora-table">
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Store</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="numeric">Total</th>
+              <th scope="col" class="numeric">Due</th>
+              <th scope="col">Sold at</th>
+              <th scope="col" class="numeric">Lines</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sale of filtered(); track sale.id) {
+              <tr>
+                <td>
+                  <button
+                    type="button"
+                    class="kora-inline-btn"
+                    (click)="selectSale(sale)"
+                  >
+                    {{ sale.reference }}
+                  </button>
+                </td>
+                <td>{{ sale.customerName || "Walk-in" }}</td>
+                <td>{{ storeName(sale.storeId) }}</td>
+                <td>
+                  <span
+                    class="kora-tag"
+                    [class]="
+                      'kora-tag kora-tag--' + statusMeta(sale.status).tone
+                    "
+                  >
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{ statusMeta(sale.status).icon }}</span
+                    >
+                    {{ statusMeta(sale.status).label }}
+                  </span>
+                </td>
+                <td class="numeric">
+                  {{ money(sale.total, workspace.currency()) }}
+                </td>
+                <td class="numeric">
+                  {{ money(sale.amountDue, workspace.currency()) }}
+                </td>
+                <td>{{ dateTime(sale.soldAt) }}</td>
+                <td class="numeric">{{ sale.lines.length }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="kora-inline-btn"
+                      (click)="selectSale(sale)"
+                      [attr.aria-label]="'View sale ' + sale.reference"
+                    >
+                      View
+                    </button>
+                    <button
+                      type="button"
+                      class="kora-inline-btn"
+                      (click)="openSaleDialog(sale)"
+                      [disabled]="sale.status !== 'DRAFT'"
+                      [attr.aria-label]="'Edit sale ' + sale.reference"
+                    >
+                      Edit
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!salesService.loading()) {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >receipt_long</span
+        >
+        <strong>No sales to show</strong>
+        <span>
+          {{
+            search() || statusFilter() !== "all"
+              ? "Try a different search term or status filter."
+              : "Create your first sale to start tracking revenue and payments."
+          }}
+        </span>
+        @if (!effectiveStoreId() || workspace.variants().length === 0) {
+          <span>Add a store and at least one product variant first.</span>
+        }
+      </div>
+    }
+
+    @if (selectedSale(); as sale) {
+      <section class="kora-card kora-panel" aria-labelledby="sale-detail-title">
+        <div class="kora-panel__head">
+          <div>
+            <h2 id="sale-detail-title">{{ sale.reference }}</h2>
+            <p>
+              {{ storeName(sale.storeId) }} · {{ dateTime(sale.soldAt) }} ·
+              {{ sale.lines.length }} lines
+            </p>
+          </div>
+          <div class="kora-page-actions">
+            <span
+              class="kora-tag"
+              [class]="'kora-tag kora-tag--' + statusMeta(sale.status).tone"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">{{
+                statusMeta(sale.status).icon
+              }}</span>
+              {{ statusMeta(sale.status).label }}
+            </span>
+            <button
+              type="button"
+              class="kora-inline-btn"
+              (click)="closeDetail()"
+              aria-label="Close sale details"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+
+        <div class="kora-summary" aria-label="Sale totals">
+          <span class="kora-summary__item">
+            Total <strong>{{ money(sale.total, workspace.currency()) }}</strong>
+          </span>
+          <span class="kora-summary__item">
+            Paid
+            <strong>{{ money(sale.amountPaid, workspace.currency()) }}</strong>
+          </span>
+          <span class="kora-summary__item">
+            Due
+            <strong>{{ money(sale.amountDue, workspace.currency()) }}</strong>
+          </span>
+          @if (sale.customerName) {
+            <span class="kora-summary__item"
+              >Customer {{ sale.customerName }}</span
+            >
+          }
+        </div>
+
+        @if (sale.notes) {
+          <p class="lede-note">{{ sale.notes }}</p>
+        }
+
+        <div class="detail-actions kora-page-actions" aria-label="Sale actions">
+          @switch (sale.status) {
+            @case ("DRAFT") {
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openSaleDialog(sale)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >edit</span
+                >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="runAction(sale, 'complete')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >check_circle</span
+                >
+                Complete
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="runAction(sale, 'cancel')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >block</span
+                >
+                Cancel
+              </button>
+            }
+            @case ("COMPLETED") {
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openPaymentDialog(sale)"
+                [disabled]="sale.amountDue <= 0"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >payments</span
+                >
+                Record payment
+              </button>
+              <button
+                type="button"
+                class="kora-inline-btn kora-inline-btn--danger"
+                (click)="runAction(sale, 'refund')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >undo</span
+                >
+                Refund
+              </button>
+            }
+            @default {
+              <span class="kora-tag kora-tag--neutral">
+                No further actions for this sale.
+              </span>
+            }
+          }
+        </div>
+
+        <div class="detail-section">
+          <h3>Sale lines</h3>
+          <div class="kora-table-wrap">
+            <table class="kora-table">
+              <thead>
+                <tr>
+                  <th scope="col">Variant</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col" class="numeric">Qty</th>
+                  <th scope="col" class="numeric">Unit price</th>
+                  <th scope="col" class="numeric">Discount</th>
+                  <th scope="col" class="numeric">Line total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of sale.lines; track line.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ line.variantName }}</strong>
+                    </td>
+                    <td>{{ line.sku }}</td>
+                    <td class="numeric">{{ number(line.quantity) }}</td>
+                    <td class="numeric">
+                      {{ money(line.unitPrice, workspace.currency()) }}
+                    </td>
+                    <td class="numeric">
+                      {{ money(line.discount, workspace.currency()) }}
+                    </td>
+                    <td class="numeric">
+                      {{ money(line.lineTotal, workspace.currency()) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <div class="kora-panel__head">
+            <div>
+              <h3>Payments</h3>
+              <p>Payments recorded against this sale.</p>
+            </div>
+            @if (sale.status === "COMPLETED") {
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openPaymentDialog(sale)"
+                [disabled]="sale.amountDue <= 0"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >add</span
+                >
+                Record payment
+              </button>
+            }
+          </div>
+
+          @if (salesService.paymentsLoading()) {
+            <p class="results" aria-live="polite">Loading payments…</p>
+          }
+
+          @if (salesService.payments().length) {
+            <div class="kora-table-wrap">
+              <table class="kora-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col" class="numeric">Amount</th>
+                    <th scope="col">Paid at</th>
+                    <th scope="col">Reference</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (payment of salesService.payments(); track payment.id) {
+                    <tr>
+                      <td>
+                        <span class="kora-tag kora-tag--primary">
+                          {{ paymentMeta[payment.method].label }}
+                        </span>
+                      </td>
+                      <td class="numeric">
+                        {{ money(payment.amount, workspace.currency()) }}
+                      </td>
+                      <td>{{ dateTime(payment.paidAt) }}</td>
+                      <td>{{ payment.reference || "—" }}</td>
+                      <td>
+                        <button
+                          type="button"
+                          class="kora-inline-btn kora-inline-btn--danger"
+                          (click)="deletePayment(sale, payment)"
+                          [attr.aria-label]="
+                            'Delete payment ' +
+                            (payment.reference || payment.id)
+                          "
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else if (!salesService.paymentsLoading()) {
+            <div class="kora-empty">
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >payments</span
+              >
+              <strong>No payments recorded</strong>
+              <span>Record a payment once the sale is completed.</span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

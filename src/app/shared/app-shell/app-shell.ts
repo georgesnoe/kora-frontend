@@ -84,6 +84,42 @@ export class AppShell {
       mobile: true,
     },
     {
+      path: "/app/sales",
+      label: "Sales",
+      icon: "point_of_sale",
+      mobile: false,
+    },
+    {
+      path: "/app/suppliers",
+      label: "Suppliers",
+      icon: "groups",
+      mobile: false,
+    },
+    {
+      path: "/app/purchase-orders",
+      label: "Purchase orders",
+      icon: "shopping_cart",
+      mobile: false,
+    },
+    {
+      path: "/app/transfers",
+      label: "Transfers",
+      icon: "move_up",
+      mobile: false,
+    },
+    {
+      path: "/app/inventories",
+      label: "Stocktaking",
+      icon: "fact_check",
+      mobile: false,
+    },
+    {
+      path: "/app/tracking",
+      label: "Variant tracking",
+      icon: "qr_code_2",
+      mobile: false,
+    },
+    {
       path: "/app/reports",
       label: "Reports",
       icon: "monitoring",

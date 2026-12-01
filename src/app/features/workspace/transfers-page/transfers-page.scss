@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.results {
+  color: var(--kora-muted);
+  font-size: 0.78rem;
+}
+
+.route {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.route__arrow {
+  color: var(--kora-muted);
+}
+
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.row-selected {
+  background: var(--kora-primary-soft);
+}
+
+.detail__notes {
+  color: var(--kora-ink-soft);
+  font-size: var(--kora-text-small);
+}

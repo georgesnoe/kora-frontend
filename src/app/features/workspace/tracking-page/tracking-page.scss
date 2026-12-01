@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.results {
+  color: var(--kora-muted);
+  font-size: 0.78rem;
+}
+
+.tracking-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tracking-tab--active {
+  border-color: var(--kora-primary);
+  background: var(--kora-primary-soft);
+  color: var(--kora-ink);
+  font-weight: 600;
+}
+
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}

@@ -87,12 +87,60 @@ export const routes: Routes = [
           ),
       },
       {
+        path: "suppliers",
+        title: "Suppliers · Kora",
+        loadComponent: () =>
+          import("./features/workspace/suppliers-page/suppliers-page").then(
+            (module) => module.SuppliersPage,
+          ),
+      },
+      {
+        path: "purchase-orders",
+        title: "Purchase orders · Kora",
+        loadComponent: () =>
+          import("./features/workspace/purchase-orders-page/purchase-orders-page").then(
+            (module) => module.PurchaseOrdersPage,
+          ),
+      },
+      {
+        path: "transfers",
+        title: "Stock transfers · Kora",
+        loadComponent: () =>
+          import("./features/workspace/transfers-page/transfers-page").then(
+            (module) => module.TransfersPage,
+          ),
+      },
+      {
+        path: "sales",
+        title: "Sales · Kora",
+        loadComponent: () =>
+          import("./features/workspace/sales-page/sales-page").then(
+            (module) => module.SalesPage,
+          ),
+      },
+      {
+        path: "inventories",
+        title: "Stocktaking · Kora",
+        loadComponent: () =>
+          import("./features/workspace/inventories-page/inventories-page").then(
+            (module) => module.InventoriesPage,
+          ),
+      },
+      {
+        path: "tracking",
+        title: "Variant tracking · Kora",
+        loadComponent: () =>
+          import("./features/workspace/tracking-page/tracking-page").then(
+            (module) => module.VariantTrackingPage,
+          ),
+      },
+      {
         path: "enterprises/new",
         title: "New enterprise · Kora",
         loadComponent: () =>
-          import(
-            "./features/workspace/enterprise-onboarding-page/enterprise-onboarding-page"
-          ).then((module) => module.EnterpriseOnboardingPage),
+          import("./features/workspace/enterprise-onboarding-page/enterprise-onboarding-page").then(
+            (module) => module.EnterpriseOnboardingPage,
+          ),
       },
       {
         path: "reports",

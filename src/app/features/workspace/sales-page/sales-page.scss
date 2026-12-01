@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.results {
+  color: var(--kora-muted);
+  font-size: 0.78rem;
+}
+
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.detail-actions {
+  padding-block: 0.15rem;
+}
+
+.detail-section {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.detail-section h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.lede-note {
+  color: var(--kora-muted);
+  font-size: var(--kora-text-small);
+}

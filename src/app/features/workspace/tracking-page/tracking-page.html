@@ -1,0 +1,438 @@
+<div class="kora-page">
+  <header class="kora-page-head">
+    <div class="kora-page-head__copy">
+      <p class="eyebrow">Catalogue</p>
+      <h1>Variant tracking</h1>
+      <p class="kora-lede">
+        Manage batches, serial numbers, and packaging conversions for each
+        product variant in
+        <strong>{{
+          workspace.activeEnterprise()?.name || "your workspace"
+        }}</strong
+        >.
+      </p>
+    </div>
+  </header>
+
+  <app-workspace-empty-state />
+
+  @if (workspace.hasEnterprises()) {
+    <section class="kora-toolbar" aria-label="Choose a product variant">
+      <label class="kora-label">
+        <span class="kora-label__text">Product</span>
+        <select
+          class="kora-select"
+          [value]="effectiveProductId()"
+          (change)="onProductChange($event)"
+        >
+          @for (product of workspace.products(); track product.id) {
+            <option [value]="product.id">{{ product.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="kora-label">
+        <span class="kora-label__text">Variant</span>
+        <select
+          class="kora-select"
+          [value]="effectiveVariantId()"
+          (change)="onVariantChange($event)"
+        >
+          @for (variant of variantsForProduct(); track variant.id) {
+            <option [value]="variant.id">{{ variant.name }}</option>
+          }
+        </select>
+      </label>
+
+      @if (selectedVariant(); as variant) {
+        <span class="kora-tag kora-tag--primary">{{ variant.sku }}</span>
+      }
+    </section>
+
+    <div class="kora-summary">
+      <span class="kora-summary__item">
+        <strong>{{ tracking.batches().length }}</strong> batches
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ tracking.serialNumbers().length }}</strong> serial numbers
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ tracking.packagings().length }}</strong> packagings
+      </span>
+      <span class="kora-summary__item">
+        <strong>{{ totalCount() }}</strong> records on this variant
+      </span>
+    </div>
+
+    @if (tracking.error(); as errorText) {
+      <div class="status-banner status-banner--error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <span>{{ errorText }}</span>
+      </div>
+    }
+
+    @if (tracking.loading()) {
+      <p class="results" aria-live="polite">Loading tracking data…</p>
+    }
+
+    @if (effectiveVariantId()) {
+      <div class="tracking-tabs" role="tablist" aria-label="Tracking sections">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            class="kora-inline-btn tracking-tab"
+            [id]="'tab-' + tab.id"
+            [class.tracking-tab--active]="activeTab() === tab.id"
+            [attr.aria-selected]="activeTab() === tab.id"
+            [attr.aria-controls]="'panel-' + tab.id"
+            (click)="setTab(tab.id)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">{{
+              tab.icon
+            }}</span>
+            <span>{{ tab.label }}</span>
+          </button>
+        }
+      </div>
+
+      @switch (activeTab()) {
+        @case ("batches") {
+          <section
+            class="kora-card kora-panel"
+            role="tabpanel"
+            id="panel-batches"
+            aria-labelledby="tab-batches"
+          >
+            <div class="kora-panel__head">
+              <div>
+                <h2>Batches</h2>
+                <p>Track batch numbers, quantities, and expiry dates.</p>
+              </div>
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openBatchDialog()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >add</span
+                >
+                Add batch
+              </button>
+            </div>
+
+            @if (tracking.batches().length) {
+              <div class="kora-table-wrap">
+                <table class="kora-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Batch number</th>
+                      <th scope="col">Manufactured</th>
+                      <th scope="col">Expires</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="numeric">Quantity</th>
+                      <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (batch of tracking.batches(); track batch.id) {
+                      <tr>
+                        <td>
+                          <strong>{{ batch.number }}</strong>
+                        </td>
+                        <td>{{ date(batch.manufacturingDate) }}</td>
+                        <td>{{ date(batch.expiryDate) }}</td>
+                        <td>
+                          <span
+                            class="kora-tag"
+                            [class]="
+                              'kora-tag kora-tag--' +
+                              statusMeta(batch.status).tone
+                            "
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >{{ statusMeta(batch.status).icon }}</span
+                            >
+                            {{ statusMeta(batch.status).label }}
+                          </span>
+                        </td>
+                        <td class="numeric">{{ number(batch.quantity) }}</td>
+                        <td>
+                          <div class="row-actions">
+                            <button
+                              type="button"
+                              class="kora-inline-btn"
+                              (click)="openBatchDialog(batch)"
+                              [attr.aria-label]="'Edit batch ' + batch.number"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              class="kora-inline-btn kora-inline-btn--danger"
+                              (click)="deleteBatch(batch)"
+                              [attr.aria-label]="'Delete batch ' + batch.number"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="kora-empty">
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >inventory_2</span
+                >
+                <strong>No batches yet</strong>
+                <span
+                  >Add a batch to track manufacturing and expiry dates.</span
+                >
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openBatchDialog()"
+                >
+                  Add batch
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        @case ("serials") {
+          <section
+            class="kora-card kora-panel"
+            role="tabpanel"
+            id="panel-serials"
+            aria-labelledby="tab-serials"
+          >
+            <div class="kora-panel__head">
+              <div>
+                <h2>Serial numbers</h2>
+                <p>Follow individual units through their lifecycle.</p>
+              </div>
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openSerialDialog()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >add</span
+                >
+                Add serial
+              </button>
+            </div>
+
+            @if (tracking.serialNumbers().length) {
+              <div class="kora-table-wrap">
+                <table class="kora-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Serial number</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Note</th>
+                      <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (serial of tracking.serialNumbers(); track serial.id) {
+                      <tr>
+                        <td>
+                          <strong>{{ serial.number }}</strong>
+                        </td>
+                        <td>
+                          <span
+                            class="kora-tag"
+                            [class]="
+                              'kora-tag kora-tag--' +
+                              statusMeta(serial.status).tone
+                            "
+                          >
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >{{ statusMeta(serial.status).icon }}</span
+                            >
+                            {{ statusMeta(serial.status).label }}
+                          </span>
+                        </td>
+                        <td>{{ serial.note || "—" }}</td>
+                        <td>
+                          <div class="row-actions">
+                            <button
+                              type="button"
+                              class="kora-inline-btn"
+                              (click)="openSerialDialog(serial)"
+                              [attr.aria-label]="
+                                'Edit serial number ' + serial.number
+                              "
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              class="kora-inline-btn kora-inline-btn--danger"
+                              (click)="deleteSerial(serial)"
+                              [attr.aria-label]="
+                                'Delete serial number ' + serial.number
+                              "
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="kora-empty">
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >numbers</span
+                >
+                <strong>No serial numbers yet</strong>
+                <span>Add a serial number to follow an individual unit.</span>
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openSerialDialog()"
+                >
+                  Add serial
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        @case ("packagings") {
+          <section
+            class="kora-card kora-panel"
+            role="tabpanel"
+            id="panel-packagings"
+            aria-labelledby="tab-packagings"
+          >
+            <div class="kora-panel__head">
+              <div>
+                <h2>Packagings</h2>
+                <p>Define conversion factors between packs and base units.</p>
+              </div>
+              <button
+                type="button"
+                class="kora-inline-btn"
+                (click)="openPackagingDialog()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >add</span
+                >
+                Add packaging
+              </button>
+            </div>
+
+            @if (tracking.packagings().length) {
+              <div class="kora-table-wrap">
+                <table class="kora-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Label</th>
+                      <th scope="col" class="numeric">Conversion factor</th>
+                      <th scope="col">Barcode</th>
+                      <th scope="col">Default</th>
+                      <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (
+                      packaging of tracking.packagings();
+                      track packaging.id
+                    ) {
+                      <tr>
+                        <td>
+                          <strong>{{ packaging.label }}</strong>
+                        </td>
+                        <td class="numeric">
+                          {{ number(packaging.conversionFactor) }}
+                        </td>
+                        <td>{{ packaging.barcode || "—" }}</td>
+                        <td>
+                          @if (packaging.isDefault) {
+                            <span class="kora-tag kora-tag--success">
+                              <span
+                                class="material-symbols-outlined"
+                                aria-hidden="true"
+                                >check</span
+                              >
+                              Default
+                            </span>
+                          } @else {
+                            <span class="kora-tag kora-tag--neutral">—</span>
+                          }
+                        </td>
+                        <td>
+                          <div class="row-actions">
+                            <button
+                              type="button"
+                              class="kora-inline-btn"
+                              (click)="openPackagingDialog(packaging)"
+                              [attr.aria-label]="
+                                'Edit packaging ' + packaging.label
+                              "
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              class="kora-inline-btn kora-inline-btn--danger"
+                              (click)="deletePackaging(packaging)"
+                              [attr.aria-label]="
+                                'Delete packaging ' + packaging.label
+                              "
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="kora-empty">
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >deployed_code</span
+                >
+                <strong>No packagings yet</strong>
+                <span>Add a packaging to convert packs into base units.</span>
+                <button
+                  type="button"
+                  class="kora-inline-btn"
+                  (click)="openPackagingDialog()"
+                >
+                  Add packaging
+                </button>
+              </div>
+            }
+          </section>
+        }
+      }
+    } @else {
+      <div class="kora-empty">
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >inventory_2</span
+        >
+        <strong>No variant selected</strong>
+        <span
+          >Add a product with at least one variant before tracking batches or
+          serials.</span
+        >
+      </div>
+    }
+  }
+</div>
