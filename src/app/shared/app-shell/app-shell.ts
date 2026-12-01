@@ -127,7 +127,7 @@ export class AppShell {
     },
     {
       path: "/app/settings",
-      label: "Parametres",
+      label: "Paramètres",
       icon: "settings",
       mobile: false,
     },

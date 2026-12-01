@@ -51,7 +51,7 @@
 
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ summary().sessions }}</strong> sessions
+        <strong>{{ summary().sessions }}</strong> inventaires
       </span>
       <span class="kora-summary__item">
         <strong>{{ summary().lines }}</strong> lignes
@@ -109,7 +109,7 @@
     </section>
 
     <p class="results" aria-live="polite">
-      Affichage de {{ filtered().length }} sessions sur
+      Affichage de {{ filtered().length }} inventaires sur
       {{ inventoriesService.inventories().length }}
       @if (selectedStoreName()) {
         dans {{ selectedStoreName() }}
@@ -126,7 +126,7 @@
               <th scope="col">Statut</th>
               <th scope="col">Compté</th>
               <th scope="col" class="numeric">Lignes</th>
-              <th scope="col" class="numeric">Ecart</th>
+              <th scope="col" class="numeric">Écart</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -176,7 +176,7 @@
                       "
                       [attr.aria-label]="
                         (selectedId() === inventory.id ? 'Masquer' : 'Voir') +
-                        ' count ' +
+                        ' l’inventaire ' +
                         inventory.reference
                       "
                       (click)="toggleSelected(inventory.id)"
@@ -281,7 +281,7 @@
                     <th scope="col">Variante</th>
                     <th scope="col">SKU</th>
                     <th scope="col" class="numeric">Attendu</th>
-                    <th scope="col" class="numeric">Compte</th>
+                    <th scope="col" class="numeric">Compté</th>
                     <th scope="col" class="numeric">Ecart</th>
                   </tr>
                 </thead>
@@ -315,7 +315,7 @@
           } @else {
             <div class="kora-empty">
               <strong>Aucune ligne dans cet inventaire</strong>
-              <span>Modifier the count to add the variants you need to count.</span>
+              <span>Modifiez l’inventaire pour ajouter les variantes à compter.</span>
             </div>
           }
         </section>

@@ -197,8 +197,8 @@
                     (click)="toggleOrder(order.id)"
                     [attr.aria-expanded]="expandedOrderId() === order.id"
                     [attr.aria-label]="
-                      (expandedOrderId() === order.id ? 'Hide' : 'Voir') +
-                      ' details for ' +
+                      (expandedOrderId() === order.id ? 'Masquer' : 'Voir') +
+                      ' les détails de la commande ' +
                       order.reference
                     "
                   >
@@ -325,7 +325,7 @@
         @if (order.notes) {
           <p class="detail-notes">{{ order.notes }}</p>
         } @else {
-          <p class="detail-notes">No notes were added to this order.</p>
+          <p class="detail-notes">Aucune note n’a été ajoutée à cette commande.</p>
         }
 
         <div class="kora-table-wrap">
@@ -340,10 +340,10 @@
               <tr>
                 <th scope="col">Variante</th>
                 <th scope="col">SKU</th>
-                <th scope="col" class="numeric">Quantity</th>
-                <th scope="col" class="numeric">Received</th>
-                <th scope="col" class="numeric">Unit cost</th>
-                <th scope="col" class="numeric">Line total</th>
+                <th scope="col" class="numeric">Quantité</th>
+                <th scope="col" class="numeric">Reçu</th>
+                <th scope="col" class="numeric">Coût unitaire</th>
+                <th scope="col" class="numeric">Total de la ligne</th>
               </tr>
             </thead>
             <tbody>

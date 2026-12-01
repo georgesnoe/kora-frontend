@@ -4,8 +4,8 @@
       <p class="eyebrow">Catalogue</p>
       <h1>Suivi des variantes</h1>
       <p class="kora-lede">
-        Manage batches, serial numbers, and packaging conversions for each
-        product variant in
+        Gérez les lots, les numéros de série et les conversions de conditionnement pour chaque
+        variante de produit dans
         <strong>{{
           workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong
@@ -130,7 +130,7 @@
                       <th scope="col">Fabriqué le</th>
                       <th scope="col">Expire le</th>
                       <th scope="col">Statut</th>
-                      <th scope="col" class="numeric">Quantity</th>
+                      <th scope="col" class="numeric">Quantité</th>
                       <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
                   </thead>
@@ -189,7 +189,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >inventory_2</span
                 >
-                <strong>No batches yet</strong>
+                <strong>Aucun lot pour le moment</strong>
                 <span
                   >Ajoutez un lot pour suivre les dates de fabrication et d'expiration.</span
                 >
@@ -270,7 +270,7 @@
                               class="kora-inline-btn"
                               (click)="openSerialDialog(serial)"
                               [attr.aria-label]="
-                                'Modifier serial number ' + serial.number
+                                'Modifier le numéro de série ' + serial.number
                               "
                             >
                               Modifier
@@ -280,7 +280,7 @@
                               class="kora-inline-btn kora-inline-btn--danger"
                               (click)="deleteSerial(serial)"
                               [attr.aria-label]="
-                                'Supprimer serial number ' + serial.number
+                                'Supprimer le numéro de série ' + serial.number
                               "
                             >
                               Supprimer
@@ -297,7 +297,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >numbers</span
                 >
-                <strong>No serial numbers yet</strong>
+                <strong>Aucun numéro de série pour le moment</strong>
                 <span>Ajoutez un numéro de série pour suivre une unité individuelle.</span>
                 <button
                   type="button"
@@ -341,7 +341,7 @@
                   <thead>
                     <tr>
                       <th scope="col">Libellé</th>
-                      <th scope="col" class="numeric">Conversion factor</th>
+                      <th scope="col" class="numeric">Facteur de conversion</th>
                       <th scope="col">Code-barres</th>
                       <th scope="col">Par défaut</th>
                       <th scope="col"><span class="sr-only">Actions</span></th>
@@ -381,7 +381,7 @@
                               class="kora-inline-btn"
                               (click)="openPackagingDialog(packaging)"
                               [attr.aria-label]="
-                                'Modifier packaging ' + packaging.label
+                                'Modifier le conditionnement ' + packaging.label
                               "
                             >
                               Modifier
@@ -391,7 +391,7 @@
                               class="kora-inline-btn kora-inline-btn--danger"
                               (click)="deletePackaging(packaging)"
                               [attr.aria-label]="
-                                'Supprimer packaging ' + packaging.label
+                                'Supprimer le conditionnement ' + packaging.label
                               "
                             >
                               Supprimer
@@ -408,7 +408,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >deployed_code</span
                 >
-                <strong>No packagings yet</strong>
+                <strong>Aucun conditionnement pour le moment</strong>
                 <span>Ajoutez un conditionnement pour convertir les emballages en unités de base.</span>
                 <button
                   type="button"
@@ -427,7 +427,7 @@
         <span class="material-symbols-outlined" aria-hidden="true"
           >inventory_2</span
         >
-        <strong>No variant selected</strong>
+        <strong>Aucune variante sélectionnée</strong>
         <span
           >Ajoutez un produit avec au moins une variante avant de suivre les lots ou
           les numéros de série.</span

@@ -1,11 +1,11 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Operational reporting</p>
-      <h1>Reports &amp; stock summary</h1>
+      <p class="eyebrow">Rapports d’activité</p>
+      <h1>Rapports et état du stock</h1>
       <p class="kora-lede">
-        Stock volume, category breakdown, and movement mix for
-        <strong>{{ workspace.activeEnterprise()?.name || "your workspace" }}</strong
+        Volume du stock, répartition par catégorie et types de mouvements pour
+        <strong>{{ workspace.activeEnterprise()?.name || "votre espace de travail" }}</strong
         >.
       </p>
     </div>
@@ -13,14 +13,14 @@
     @if (workspace.hasEnterprises()) {
       <div class="kora-page-actions">
         <label class="kora-label period-field">
-          <span class="kora-label__text">Period</span>
+          <span class="kora-label__text">Période</span>
           <select
             class="kora-select"
             [value]="period()"
             (change)="onPeriodChange($event)"
           >
             @for (option of periods; track option) {
-              <option [value]="option">Last {{ option }} days</option>
+              <option [value]="option">{{ option }} derniers jours</option>
             }
           </select>
         </label>
@@ -33,7 +33,7 @@
           [disabled]="workspace.stocks().length === 0"
         >
           <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
-          <span>Export CSV</span>
+          <span>Exporter en CSV</span>
         </button>
       </div>
     }
@@ -44,46 +44,46 @@
   @if (workspace.hasEnterprises()) {
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ number(workspace.unitsOnHand()) }}</strong> units on hand
+        <strong>{{ number(workspace.unitsOnHand()) }}</strong> unités en stock
       </span>
       <span class="kora-summary__item">
-        <strong>{{ workspace.totalStockLines() }}</strong> stock lines
+        <strong>{{ workspace.totalStockLines() }}</strong> lignes de stock
       </span>
       <span class="kora-summary__item">
-        <strong>{{ periodStats().count }}</strong> movements in period
+        <strong>{{ periodStats().count }}</strong> mouvements sur la période
       </span>
       <span class="kora-summary__item">
-        <strong>{{ workspace.outOfStockLines().length }}</strong> empty lines
+        <strong>{{ workspace.outOfStockLines().length }}</strong> lignes vides
       </span>
     </div>
 
     <div class="kora-stat-grid">
       <app-stat-card
         icon="inventory_2"
-        label="Units on hand"
+        label="Quantités en stock"
         [value]="number(workspace.unitsOnHand())"
         [hint]="workspace.totalStockLines() + ' stock lines'"
         tone="primary"
       />
       <app-stat-card
         icon="south_west"
-        label="Units in"
+        label="Quantités entrées"
         [value]="number(periodStats().inUnits)"
         [hint]="periodLabel()"
         tone="success"
       />
       <app-stat-card
         icon="north_east"
-        label="Units out"
+        label="Quantités sorties"
         [value]="number(periodStats().outUnits)"
         [hint]="periodLabel()"
         tone="danger"
       />
       <app-stat-card
         icon="notification_important"
-        label="Empty lines"
+        label="Lignes vides"
         [value]="workspace.outOfStockLines().length + ''"
-        hint="Lines at zero quantity"
+        hint="Lignes dont la quantité est nulle"
         tone="warning"
       />
     </div>
@@ -92,8 +92,8 @@
       <section class="kora-panel kora-card" aria-labelledby="cat-report-title">
         <div class="kora-panel__head">
           <div>
-            <h2 id="cat-report-title">Volume by category</h2>
-            <p>Share of units on hand across product categories.</p>
+            <h2 id="cat-report-title">Volume par catégorie</h2>
+            <p>Part des quantités en stock par catégorie de produits.</p>
           </div>
           <span class="kora-tag kora-tag--neutral">
             {{ categoryRows().length }} categories
@@ -134,8 +134,8 @@
             <span class="material-symbols-outlined" aria-hidden="true">
               inventory_2
             </span>
-            <strong>No stocked units yet</strong>
-            <span>Open stock lines for variants to see category distribution.</span>
+            <strong>Aucune unité en stock pour le moment</strong>
+            <span>Ouvrez des lignes de stock pour les variantes afin de voir la répartition par catégorie.</span>
           </div>
         }
       </section>
@@ -143,8 +143,8 @@
       <section class="kora-panel kora-card" aria-labelledby="movement-mix-title">
         <div class="kora-panel__head">
           <div>
-            <h2 id="movement-mix-title">Movement mix</h2>
-            <p>Inbound vs outbound activity during the selected period.</p>
+            <h2 id="movement-mix-title">Répartition des mouvements</h2>
+            <p>Comparaison des entrées et sorties pendant la période sélectionnée.</p>
           </div>
           <span class="kora-tag kora-tag--primary">
             {{ periodStats().count }} movements
@@ -193,8 +193,8 @@
             <span class="material-symbols-outlined" aria-hidden="true">
               history
             </span>
-            <strong>No movements in this period</strong>
-            <span>Choose a longer period or record a movement.</span>
+            <strong>Aucun mouvement sur cette période</strong>
+            <span>Choisissez une période plus longue ou enregistrez un mouvement.</span>
           </div>
         }
       </section>
@@ -203,8 +203,8 @@
     <section class="kora-panel kora-card" aria-labelledby="stores-report-title">
       <div class="kora-panel__head">
         <div>
-          <h2 id="stores-report-title">Stock by store</h2>
-          <p>Active stock lines, variants, and quantities per location.</p>
+          <h2 id="stores-report-title">Stock par magasin</h2>
+          <p>Lignes de stock actives, variantes et quantités par emplacement.</p>
         </div>
         <span class="kora-tag kora-tag--neutral">
           {{ storeRows().length }} locations
@@ -215,10 +215,10 @@
         <table class="kora-table">
           <thead>
             <tr>
-              <th scope="col">Store</th>
-              <th scope="col">Location</th>
-              <th scope="col" class="numeric">Variants</th>
-              <th scope="col" class="numeric">Stock lines</th>
+              <th scope="col">Magasin</th>
+              <th scope="col">Emplacement</th>
+              <th scope="col" class="numeric">Variantes</th>
+              <th scope="col" class="numeric">Lignes de stock</th>
               <th scope="col" class="numeric">Empty lines</th>
               <th scope="col" class="numeric">Units</th>
             </tr>
@@ -244,8 +244,8 @@
     <section class="kora-panel kora-card" aria-labelledby="catalogue-report-title">
       <div class="kora-panel__head">
         <div>
-          <h2 id="catalogue-report-title">Catalogue readiness</h2>
-          <p>Products and variants awaiting stock assignment.</p>
+          <h2 id="catalogue-report-title">État du catalogue</h2>
+          <p>Produits et variantes en attente d’affectation à un stock.</p>
         </div>
       </div>
 
@@ -256,7 +256,7 @@
           </span>
           <div>
             <strong>{{ workspace.products().length }}</strong>
-            <span>products</span>
+            <span>produits</span>
           </div>
         </div>
         <div class="trace-item">
@@ -265,7 +265,7 @@
           </span>
           <div>
             <strong>{{ workspace.totalVariants() }}</strong>
-            <span>variants</span>
+            <span>variantes</span>
           </div>
         </div>
         <div class="trace-item">
@@ -274,7 +274,7 @@
           </span>
           <div>
             <strong>{{ workspace.productsWithoutVariants().length }}</strong>
-            <span>products without variants</span>
+            <span>produits sans variantes</span>
           </div>
         </div>
         <div class="trace-item">
@@ -283,7 +283,7 @@
           </span>
           <div>
             <strong>{{ workspace.unstockedVariants().length }}</strong>
-            <span>unstocked variants</span>
+            <span>variantes sans stock</span>
           </div>
         </div>
       </div>

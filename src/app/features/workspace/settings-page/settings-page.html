@@ -1,11 +1,11 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Account &amp; workspace</p>
-      <h1>Settings</h1>
+      <p class="eyebrow">Compte et espace de travail</p>
+      <h1>Paramètres</h1>
       <p class="kora-lede">
-        Manage your profile, rotating session, and the enterprises your account
-        owns or belongs to.
+        Gérez votre profil, votre session et les entreprises que votre compte
+        possède ou auxquelles il appartient.
       </p>
     </div>
 
@@ -16,7 +16,7 @@
         routerLink="/app/enterprises/new"
       >
         <mat-icon fontSet="material-symbols-outlined">add_business</mat-icon>
-        <span>New enterprise</span>
+        <span>Nouvelle entreprise</span>
       </a>
     </div>
   </header>
@@ -41,8 +41,8 @@
     <section class="kora-panel kora-card" aria-labelledby="profile-title">
       <div class="kora-panel__head">
         <div>
-          <h2 id="profile-title">Profile</h2>
-          <p>Live identity retrieved from your Kora account.</p>
+          <h2 id="profile-title">Profil</h2>
+          <p>Informations de profil issues de votre compte Kora.</p>
         </div>
         @if (emailVerified()) {
           <span class="kora-tag kora-tag--success">
@@ -52,7 +52,7 @@
             Verified
           </span>
         } @else {
-          <span class="kora-tag kora-tag--warning">Unverified</span>
+          <span class="kora-tag kora-tag--warning">Non vérifié</span>
         }
       </div>
 
@@ -66,7 +66,7 @@
 
       <dl class="settings-list">
         <div>
-          <dt>Roles</dt>
+          <dt>Rôles</dt>
           <dd>
             @if (roles().length) {
               <span class="settings-roles">
@@ -77,16 +77,16 @@
                 }
               </span>
             } @else {
-              <span class="settings-muted">No API roles assigned</span>
+              <span class="settings-muted">Aucun rôle attribué</span>
             }
           </dd>
         </div>
         <div>
-          <dt>Account ID</dt>
+          <dt>Identifiant du compte</dt>
           <dd class="settings-mono">{{ user()?.id }}</dd>
         </div>
         <div>
-          <dt>Email</dt>
+          <dt>E-mail</dt>
           <dd>{{ user()?.email }}</dd>
         </div>
       </dl>
@@ -100,7 +100,7 @@
           [disabled]="syncingProfile()"
         >
           <mat-icon fontSet="material-symbols-outlined">sync</mat-icon>
-          <span>{{ syncingProfile() ? "Syncing…" : "Sync profile" }}</span>
+          <span>{{ syncingProfile() ? "Synchronisation…" : "Synchroniser le profil" }}</span>
         </button>
       </div>
     </section>
@@ -109,7 +109,7 @@
       <div class="kora-panel__head">
         <div>
           <h2 id="session-title">Session</h2>
-          <p>Rotate the refresh token before it expires.</p>
+          <p>Renouvelez le jeton d’actualisation avant son expiration.</p>
         </div>
         <span class="kora-tag kora-tag--success">
           <span class="session-dot" aria-hidden="true"></span>
@@ -119,21 +119,21 @@
 
       <dl class="settings-list">
         <div>
-          <dt>Time remaining</dt>
+          <dt>Temps restant</dt>
           <dd>{{ minutesRemaining() }} minutes</dd>
         </div>
         <div>
-          <dt>Expires</dt>
+          <dt>Expire le</dt>
           <dd>
             @if (expiresAt(); as expiry) {
               {{ expiry | date: "medium" }}
             } @else {
-              <span class="settings-muted">Unknown</span>
+              <span class="settings-muted">Inconnu</span>
             }
           </dd>
         </div>
         <div>
-          <dt>Token type</dt>
+          <dt>Type de jeton</dt>
           <dd>{{ tokenType() ?? "Bearer" }}</dd>
         </div>
       </dl>
@@ -147,7 +147,7 @@
           [disabled]="loading()"
         >
           <mat-icon fontSet="material-symbols-outlined">autorenew</mat-icon>
-          <span>{{ loading() ? "Extending…" : "Extend session" }}</span>
+          <span>{{ loading() ? "Prolongation…" : "Prolonger la session" }}</span>
         </button>
 
         <button
@@ -158,7 +158,7 @@
           [disabled]="loading()"
         >
           <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
-          <span>Sign out</span>
+          <span>Se déconnecter</span>
         </button>
       </div>
     </section>
@@ -169,8 +169,8 @@
       <div>
         <h2 id="access-title">Enterprises</h2>
         <p>
-          Switch the active enterprise across every inventory view, or update
-          an enterprise you own.
+          Changez d’entreprise active dans toutes les vues de stock ou modifiez
+          une entreprise dont vous êtes propriétaire.
         </p>
       </div>
       <span class="kora-tag kora-tag--neutral">
@@ -181,14 +181,14 @@
     @if (enterprises().length === 0) {
       <div class="kora-empty">
         <span class="material-symbols-outlined" aria-hidden="true">domain</span>
-        <strong>No enterprises yet</strong>
-        <p>Create your first enterprise and initial store to begin tracking stock.</p>
+        <strong>Aucune entreprise pour le moment</strong>
+        <p>Créez votre première entreprise et votre premier magasin pour commencer à suivre le stock.</p>
         <a
           matButton="filled"
           class="kora-cta kora-cta--inline"
           routerLink="/app/enterprises/new"
         >
-          Create enterprise
+          Créer une entreprise
         </a>
       </div>
     } @else {
@@ -208,11 +208,11 @@
                   @if (isOwner(enterprise)) {
                     <span class="kora-tag kora-tag--neutral">Owner</span>
                   } @else {
-                    <span class="kora-tag kora-tag--neutral">Member</span>
+                    <span class="kora-tag kora-tag--neutral">Membre</span>
                   }
                 </p>
                 <p class="access__meta">
-                  Currency: {{ enterprise.currency }}
+                  Devise : {{ enterprise.currency }}
                 </p>
               </div>
               <div class="access__actions">
@@ -232,7 +232,7 @@
                     class="kora-inline-btn"
                     (click)="switchEnterprise(enterprise.id)"
                   >
-                    Switch
+                    Changer
                   </button>
                 }
               </div>
@@ -246,7 +246,7 @@
               >
                 <div class="kora-dialog__row-2">
                   <label class="kora-label" [for]="'edit-ent-name-' + enterprise.id">
-                    <span class="kora-label__text">Enterprise name</span>
+                    <span class="kora-label__text">Nom de l’entreprise</span>
                     <input
                       [id]="'edit-ent-name-' + enterprise.id"
                       class="kora-input"
@@ -257,7 +257,7 @@
                     />
                   </label>
                   <label class="kora-label" [for]="'edit-ent-currency-' + enterprise.id">
-                    <span class="kora-label__text">Currency (ISO)</span>
+                    <span class="kora-label__text">Devise (ISO)</span>
                     <input
                       [id]="'edit-ent-currency-' + enterprise.id"
                       class="kora-input"
@@ -275,7 +275,7 @@
                     (click)="cancelEditEnterprise()"
                     [disabled]="savingEnterprise()"
                   >
-                    Cancel
+                    Annuler
                   </button>
                   <button
                     matButton="filled"
@@ -283,7 +283,7 @@
                     type="submit"
                     [disabled]="savingEnterprise()"
                   >
-                    {{ savingEnterprise() ? "Saving…" : "Save changes" }}
+                    {{ savingEnterprise() ? "Enregistrement…" : "Enregistrer les modifications" }}
                   </button>
                 </div>
               </form>

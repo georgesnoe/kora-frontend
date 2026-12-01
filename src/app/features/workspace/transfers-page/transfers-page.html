@@ -106,9 +106,9 @@
               <th scope="col">Référence</th>
               <th scope="col">Origine → destination</th>
               <th scope="col">Statut</th>
-              <th scope="col" class="numeric">Units</th>
+              <th scope="col" class="numeric">Unités</th>
               <th scope="col">Demandé</th>
-              <th scope="col" class="numeric">Lines</th>
+              <th scope="col" class="numeric">Lignes</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -150,7 +150,7 @@
                       "
                       [attr.aria-label]="
                         (selectedId() === transfer.id ? 'Masquer' : 'Voir') +
-                        ' transfer ' +
+                        ' le transfert ' +
                         transfer.reference
                       "
                       (click)="toggleSelected(transfer.id)"
@@ -259,8 +259,8 @@
                   <tr>
                     <th scope="col">Variante</th>
                     <th scope="col">SKU</th>
-                    <th scope="col" class="numeric">Quantity</th>
-                    <th scope="col" class="numeric">Received</th>
+                    <th scope="col" class="numeric">Quantité</th>
+                    <th scope="col" class="numeric">Reçu</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -279,8 +279,8 @@
             </div>
           } @else {
             <div class="kora-empty">
-              <strong>No lines on this transfer</strong>
-              <span>Modifier the transfer to add the stock being moved.</span>
+              <strong>Aucune ligne dans ce transfert</strong>
+              <span>Modifiez le transfert pour ajouter le stock à déplacer.</span>
             </div>
           }
         </section>

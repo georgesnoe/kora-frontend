@@ -1,18 +1,18 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Vue d?ensemble</p>
+      <p class="eyebrow">Vue d’ensemble</p>
       <h1>{{ greeting() }}, {{ firstName() }}</h1>
       @if (enterprise(); as active) {
         <p class="kora-lede">
-          Suivi en temps r?el du stock, des magasins et des mouvements de
+          Suivi en temps réel du stock, des magasins et des mouvements de
           <strong>{{ active.name }}</strong>
-          ({{ active.currency }}). Chaque modification est synchronis?e avec Kora.
+          ({{ active.currency }}). Chaque modification est synchronisée avec Kora.
         </p>
       } @else {
         <p class="kora-lede">
-          Manage enterprises, store locations, product variants, and live stock
-          movements.
+          Gérez les entreprises, les magasins, les variantes de produits et les mouvements
+          de stock.
         </p>
       }
     </div>
@@ -58,11 +58,11 @@
     <div class="kora-page-meta">
       <span>{{ today | date: "EEEE, d MMMM" }}</span>
       <span aria-hidden="true">·</span>
-      <span>{{ workspace.stores().length }} stores</span>
+      <span>{{ workspace.stores().length }} magasins</span>
       <span aria-hidden="true">·</span>
-      <span>{{ workspace.products().length }} products</span>
+      <span>{{ workspace.products().length }} produits</span>
       <span aria-hidden="true">·</span>
-      <span>{{ workspace.totalVariants() }} variants</span>
+      <span>{{ workspace.totalVariants() }} variantes</span>
       <span aria-hidden="true">·</span>
       <span class="kora-tag kora-tag--success">
         <span class="live-dot" aria-hidden="true"></span>
@@ -73,16 +73,16 @@
     <div class="kora-stat-grid">
       <app-stat-card
         icon="package_2"
-        label="Quantit?s en stock"
+        label="Quantités en stock"
         [value]="unitsLabel()"
         [hint]="workspace.totalStockLines() + ' lignes de stock actives'"
         tone="primary"
       />
       <app-stat-card
         icon="storefront"
-        label="Stores"
+        label="Magasins"
         [value]="workspace.stores().length + ''"
-        [hint]="workspace.totalVariants() + ' variants in catalogue'"
+        [hint]="workspace.totalVariants() + ' variantes au catalogue'"
         tone="neutral"
       />
       <app-stat-card
@@ -91,7 +91,7 @@
         [value]="outOfStockCount() + ''"
         [hint]="
           outOfStockCount() > 0
-            ? 'Lignes de stock ? quantit? nulle'
+            ? 'Lignes de stock à quantité nulle'
             : 'Toutes les lignes ont du stock'
         "
         tone="warning"
@@ -102,9 +102,9 @@
         [value]="movementsTodayLabel()"
         [hint]="
           number(workspace.entriesToday()) +
-          ' in · ' +
+          ' entrées · ' +
           number(workspace.exitsToday()) +
-          ' out'
+          ' sorties'
         "
         tone="success"
       />
@@ -115,7 +115,7 @@
         <div class="kora-panel__head">
           <div>
             <h2 id="stores-title">Stock par magasin</h2>
-            <p>Quantit?s et variantes en stock dans chaque emplacement.</p>
+            <p>Quantités et variantes en stock dans chaque emplacement.</p>
           </div>
           <a class="kora-link" routerLink="/app/stores">
             Tous les magasins
@@ -133,14 +133,14 @@
                   summary.store.name || summary.store.location
                 }}</span>
                 <span class="store-bar__value">
-                  {{ number(summary.units) }} units
+                  {{ number(summary.units) }} unités
                 </span>
               </div>
               <div
                 class="kora-progress"
                 role="progressbar"
                 [attr.aria-label]="
-                  (summary.store.name || summary.store.location) + ' relative volume'
+                  (summary.store.name || summary.store.location) + ' part du volume'
                 "
                 aria-valuemin="0"
                 aria-valuemax="100"
@@ -152,8 +152,8 @@
                 ></span>
               </div>
               <p class="store-bar__meta">
-                {{ summary.store.location }} · {{ summary.stockLines }} stock
-                lines · {{ summary.emptyLines }} empty
+                {{ summary.store.location }} · {{ summary.stockLines }}
+                lignes · {{ summary.emptyLines }} lignes vides
               </p>
             </li>
           }
@@ -163,11 +163,11 @@
       <section class="kora-panel kora-card" aria-labelledby="attention-title">
         <div class="kora-panel__head">
           <div>
-            <h2 id="attention-title">Points ? surveiller</h2>
-            <p>Lignes de stock actuellement ? z?ro.</p>
+            <h2 id="attention-title">Points à surveiller</h2>
+            <p>Lignes de stock actuellement à zéro.</p>
           </div>
           <span class="kora-tag kora-tag--warning">
-            {{ outOfStockCount() }} empty
+            {{ outOfStockCount() }} sans stock
           </span>
         </div>
 
@@ -194,7 +194,7 @@
                   class="kora-inline-btn"
                   (click)="restockLine(stock)"
                 >
-                  R?approvisionner
+                  Réapprovisionner
                 </button>
               </li>
             }
@@ -215,8 +215,8 @@
             <span>
               {{
                 workspace.totalStockLines() > 0
-                  ? "Toutes les lignes en stock disposent actuellement de quantit?s."
-                  : "Ouvrez une ligne de stock pour une variante dans l?un de vos magasins pour commencer."
+                  ? "Toutes les lignes en stock disposent actuellement de quantités."
+                  : "Ouvrez une ligne de stock pour une variante dans l’un de vos magasins pour commencer."
               }}
             </span>
           </div>
@@ -228,8 +228,8 @@
       <section class="kora-panel kora-card" aria-labelledby="recent-title">
         <div class="kora-panel__head">
           <div>
-            <h2 id="recent-title">Mouvements r?cents</h2>
-            <p>Derni?res entr?es et sorties enregistr?es.</p>
+            <h2 id="recent-title">Mouvements récents</h2>
+            <p>Dernières entrées et sorties enregistrées.</p>
           </div>
           <a class="kora-link" routerLink="/app/movements">
             Tous les mouvements
@@ -289,8 +289,8 @@
         } @else {
           <div class="kora-empty">
             <span class="material-symbols-outlined" aria-hidden="true">history</span>
-            <strong>Aucun mouvement enregistr?</strong>
-            <span>Enregistrez votre premier mouvement d?entr?e ou de sortie.</span>
+            <strong>Aucun mouvement enregistré</strong>
+            <span>Enregistrez votre premier mouvement d’entrée ou de sortie.</span>
           </div>
         }
       </section>
@@ -298,8 +298,8 @@
       <section class="kora-panel kora-card" aria-labelledby="coverage-title">
         <div class="kora-panel__head">
           <div>
-            <h2 id="coverage-title">Catalogue et cat?gories</h2>
-            <p>R?partition des quantit?s en stock et ?tat du catalogue.</p>
+            <h2 id="coverage-title">Catalogue et catégories</h2>
+            <p>Répartition des quantités en stock et état du catalogue.</p>
           </div>
           <a class="kora-link" routerLink="/app/reports">
             Rapports
@@ -316,7 +316,7 @@
             </span>
             <div>
               <strong>{{ workspace.categories().length }}</strong>
-              <span>cat?gories</span>
+              <span>catégories</span>
             </div>
           </div>
           <div class="trace-item">
@@ -325,7 +325,7 @@
             </span>
             <div>
               <strong>{{ workspace.totalVariants() }}</strong>
-              <span>variants</span>
+              <span>variantes</span>
             </div>
           </div>
           <div class="trace-item">

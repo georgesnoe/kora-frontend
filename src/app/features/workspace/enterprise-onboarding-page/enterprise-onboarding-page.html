@@ -1,19 +1,19 @@
 <div class="kora-page onboarding">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Workspace setup</p>
-      <h1>Create an enterprise</h1>
+      <p class="eyebrow">Configuration de l’entreprise</p>
+      <h1>Créer une entreprise</h1>
       <p class="kora-lede">
-        Every product catalogue, store, and stock ledger belongs to an
-        enterprise. Start with a name, currency, and at least one store
-        location.
+        Chaque catalogue de produits, magasin et registre de stock est rattaché à une
+        entreprise. Commencez par renseigner un nom, une devise et au moins un
+        emplacement de magasin.
       </p>
     </div>
 
     @if (workspace.hasEnterprises()) {
       <div class="kora-page-actions">
         <a matButton="outlined" class="kora-secondary kora-secondary--inline" routerLink="/app/dashboard">
-          Back to dashboard
+          Retour au tableau de bord
         </a>
       </div>
     }
@@ -28,13 +28,13 @@
 
   <form class="kora-panel kora-card onboarding__card" (submit)="onSubmit($event)" novalidate>
     <div class="onboarding__section">
-      <h2>Enterprise details</h2>
-      <p>You can update the name and reporting currency later in Settings.</p>
+      <h2>Informations sur l’entreprise</h2>
+      <p>Vous pourrez modifier le nom et la devise de référence plus tard dans les paramètres.</p>
     </div>
 
     <div class="onboarding__fields">
       <label class="kora-label" for="enterprise-name">
-        <span class="kora-label__text">Enterprise name</span>
+        <span class="kora-label__text">Nom de l’entreprise</span>
         <input
           id="enterprise-name"
           class="kora-input"
@@ -55,7 +55,7 @@
       </label>
 
       <div class="kora-label">
-        <label class="kora-label__text" for="enterprise-currency">Currency (3-letter ISO)</label>
+        <label class="kora-label__text" for="enterprise-currency">Devise (code ISO à 3 lettres)</label>
         <input
           id="enterprise-currency"
           class="kora-input onboarding__currency-input"
@@ -67,7 +67,7 @@
           [attr.aria-invalid]="currencyError() ? 'true' : null"
           [attr.aria-describedby]="currencyError() ? 'enterprise-currency-error' : null"
         />
-        <div class="onboarding__chips" role="group" aria-label="Common currencies">
+        <div class="onboarding__chips" role="group" aria-label="Devises courantes">
           @for (code of currencies; track code) {
             <button
               type="button"
@@ -92,12 +92,12 @@
 
     <div class="kora-panel__head">
       <div>
-        <h2>Initial stores</h2>
-        <p>Add at least one warehouse, boutique, or stockroom.</p>
+        <h2>Magasins initiaux</h2>
+        <p>Ajoutez au moins un entrepôt, une boutique ou une réserve.</p>
       </div>
       <button type="button" class="kora-inline-btn" (click)="addStore()">
         <span class="material-symbols-outlined" aria-hidden="true">add</span>
-        <span>Add store</span>
+        <span>Ajouter un magasin</span>
       </button>
     </div>
 
@@ -105,7 +105,7 @@
       @for (store of stores(); track store.id; let idx = $index) {
         <div class="onboarding__store">
           <div class="onboarding__store-head">
-            <span class="kora-tag kora-tag--neutral">Store {{ idx + 1 }}</span>
+            <span class="kora-tag kora-tag--neutral">Magasin {{ idx + 1 }}</span>
             @if (stores().length > 1) {
               <button
                 type="button"
@@ -113,34 +113,34 @@
                 (click)="removeStore(store.id)"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                <span>Remove</span>
+                <span>Retirer</span>
               </button>
             }
           </div>
 
           <div class="kora-dialog__row-2">
             <label class="kora-label" [for]="'store-name-' + store.id">
-              <span class="kora-label__text">Store name (optional)</span>
+              <span class="kora-label__text">Nom du magasin (facultatif)</span>
               <input
                 [id]="'store-name-' + store.id"
                 class="kora-input"
                 type="text"
                 [value]="store.name"
                 (input)="updateStoreName(store.id, $event)"
-                placeholder="Central Warehouse"
+                placeholder="Entrepôt central"
                 maxlength="255"
               />
             </label>
 
             <label class="kora-label" [for]="'store-location-' + store.id">
-              <span class="kora-label__text">Location *</span>
+              <span class="kora-label__text">Emplacement *</span>
               <input
                 [id]="'store-location-' + store.id"
                 class="kora-input"
                 type="text"
                 [value]="store.location"
                 (input)="updateStoreLocation(store.id, $event)"
-                placeholder="Accra, Industrial Zone"
+                placeholder="Lomé, zone industrielle"
                 maxlength="255"
                 [attr.aria-invalid]="storeLocationError(store, idx) ? 'true' : null"
                 [attr.aria-describedby]="storeLocationError(store, idx) ? 'store-location-err-' + store.id : null"
@@ -165,7 +165,7 @@
         [disabled]="saving()"
       >
         <mat-icon fontSet="material-symbols-outlined">add_business</mat-icon>
-        <span>{{ saving() ? "Creating enterprise…" : "Create enterprise" }}</span>
+        <span>{{ saving() ? "Création de l’entreprise…" : "Créer l’entreprise" }}</span>
       </button>
     </div>
   </form>
