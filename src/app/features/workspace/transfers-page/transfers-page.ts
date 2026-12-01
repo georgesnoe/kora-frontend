@@ -140,7 +140,7 @@ export class TransfersPage {
   }
 
   storeLabel(storeId: string): string {
-    return this.storeNames().get(storeId) ?? "Unknown store";
+    return this.storeNames().get(storeId) ?? "Magasin inconnu";
   }
 
   units(transfer: Transfer): number {
@@ -175,8 +175,8 @@ export class TransfersPage {
   openTransferDialog(transfer?: Transfer): void {
     if (this.workspace.stores().length < 2) {
       this.snackBar.open(
-        "Create at least two stores before transferring stock.",
-        "Dismiss",
+        "Créez au moins deux magasins avant de transférer du stock.",
+        "Fermer",
         { duration: 4000 },
       );
       return;
@@ -191,8 +191,8 @@ export class TransfersPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          transfer ? "Transfer updated." : "Transfer created.",
-          "Dismiss",
+          transfer ? "Transfert mis à jour." : "Transfert créé.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -209,15 +209,15 @@ export class TransfersPage {
       await this.transfersService.action(transfer.id, action);
       const message =
         action === "ship"
-          ? "Transfer shipped."
+          ? "Transfert expédié."
           : action === "complete"
-            ? "Transfer completed."
-            : "Transfer cancelled.";
-      this.snackBar.open(message, "Dismiss", { duration: 3000 });
+            ? "Transfert terminé."
+            : "Transfert annulé.";
+      this.snackBar.open(message, "Fermer", { duration: 3000 });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not update this transfer.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de mettre à jour ce transfert.").message,
+        "Fermer",
         { duration: 4000 },
       );
     } finally {

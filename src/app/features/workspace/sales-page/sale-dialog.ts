@@ -51,19 +51,19 @@ function toIso(value: string): string | undefined {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit sale" : "New sale" }}</h2>
+          <h2>{{ isEdit ? "Modifier la vente" : "Nouvelle vente" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update the sale details and its lines."
-                : "Add lines with a variant, quantity and unit price."
+                ? "Modifiez les détails de la vente et ses lignes."
+                : "Ajoutez des lignes avec une variante, une quantité et un prix unitaire."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -83,7 +83,7 @@ function toIso(value: string): string | undefined {
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="sale-dlg-reference">
-          <span class="kora-label__text">Reference *</span>
+          <span class="kora-label__text">Référence *</span>
           <input
             id="sale-dlg-reference"
             class="kora-input"
@@ -105,20 +105,20 @@ function toIso(value: string): string | undefined {
         </label>
 
         <label class="kora-label" for="sale-dlg-customer">
-          <span class="kora-label__text">Customer</span>
+          <span class="kora-label__text">Client</span>
           <input
             id="sale-dlg-customer"
             class="kora-input"
             type="text"
             [value]="customerName()"
             (input)="onCustomerInput($event)"
-            placeholder="Optional customer name"
+            placeholder="Nom du client (facultatif)"
             maxlength="255"
           />
         </label>
 
         <label class="kora-label" for="sale-dlg-sold-at">
-          <span class="kora-label__text">Sold at</span>
+          <span class="kora-label__text">Vendue le</span>
           <input
             id="sale-dlg-sold-at"
             class="kora-input"
@@ -135,7 +135,7 @@ function toIso(value: string): string | undefined {
             class="kora-textarea"
             [value]="notes()"
             (input)="onNotesInput($event)"
-            placeholder="Optional notes"
+            placeholder="Notes (facultatif)"
             rows="3"
           ></textarea>
         </label>
@@ -144,6 +144,7 @@ function toIso(value: string): string | undefined {
           class="editor-wrapper"
           [attr.aria-invalid]="linesError() ? 'true' : null"
         >
+          <p class="kora-lede">Saisissez pour rechercher un article.</p>
           <app-line-items-editor
             mode="price"
             [variants]="variantOptions()"
@@ -167,7 +168,7 @@ function toIso(value: string): string | undefined {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -177,7 +178,7 @@ function toIso(value: string): string | undefined {
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
-              saving() ? "Saving…" : isEdit ? "Save sale" : "Create sale"
+              saving() ? "Enregistrement…" : isEdit ? "Enregistrer la vente" : "Créer la vente"
             }}</span>
           </button>
         </div>
@@ -240,7 +241,7 @@ export class SaleDialog {
       return serverError;
     }
     return this.submitted() && this.reference().trim().length === 0
-      ? "Enter a sale reference."
+      ? "Saisissez une référence de vente."
       : null;
   });
 
@@ -251,7 +252,7 @@ export class SaleDialog {
 
     const lines = this.lines();
     if (!lines.some((line) => line.variantId)) {
-      return "Select a variant for at least one line.";
+      return "Sélectionnez une variante pour au moins une ligne.";
     }
 
     for (const line of lines) {
@@ -267,21 +268,21 @@ export class SaleDialog {
         Number.isNaN(quantity) ||
         quantity <= 0
       ) {
-        return "Quantity must be greater than zero.";
+        return "La quantité doit être supérieure à zéro.";
       }
       if (
         line.value.trim() === "" ||
         Number.isNaN(unitPrice) ||
         unitPrice < 0
       ) {
-        return "Unit price cannot be negative.";
+        return "Le prix unitaire ne peut pas être négatif.";
       }
       if (
         line.discount.trim() === "" ||
         Number.isNaN(discount) ||
         discount < 0
       ) {
-        return "Discount cannot be negative.";
+        return "La remise ne peut pas être négative.";
       }
     }
     return null;
@@ -351,7 +352,7 @@ export class SaleDialog {
       }
       this.dialogRef.close(true);
     } catch (error) {
-      const failure = toApiFailure(error, "We could not save this sale.");
+      const failure = toApiFailure(error, "Impossible d'enregistrer cette vente.");
       this.error.set(failure.message);
       this.fieldErrors.set(failure.fieldErrors);
     } finally {

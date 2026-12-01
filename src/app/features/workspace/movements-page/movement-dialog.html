@@ -1,13 +1,16 @@
 <div class="kora-dialog">
   <div class="kora-dialog__head">
     <div>
-      <h2>Record movement</h2>
-      <p>Update a store stock line with an inbound or outbound movement.</p>
+      <h2>Enregistrer un mouvement</h2>
+      <p>
+        Mettez à jour une ligne de stock de magasin avec un mouvement entrant ou
+        sortant.
+      </p>
     </div>
     <button
       type="button"
       class="kora-dialog__close"
-      aria-label="Close dialog"
+      aria-label="Fermer la boîte de dialogue"
       (click)="onCancel()"
     >
       <span class="material-symbols-outlined" aria-hidden="true">close</span>
@@ -27,7 +30,7 @@
     (submit)="onSubmit($event)"
     novalidate
   >
-    <div class="direction-tabs" role="group" aria-label="Movement direction">
+    <div class="direction-tabs" role="group" aria-label="Sens du mouvement">
       @for (dir of directions; track dir) {
         <button
           type="button"
@@ -46,7 +49,7 @@
     </div>
 
     <label class="kora-label" for="movement-store">
-      <span class="kora-label__text">Store *</span>
+      <span class="kora-label__text">Magasin *</span>
       <select
         id="movement-store"
         class="kora-select"
@@ -54,7 +57,7 @@
         (change)="onStoreChange($event)"
         [attr.aria-invalid]="storeError() ? 'true' : null"
       >
-        <option value="">Select a store</option>
+        <option value="">Sélectionnez un magasin</option>
         @for (store of workspace.stores(); track store.id) {
           <option [value]="store.id">
             {{ store.name || store.location }} ({{ store.location }})
@@ -63,14 +66,16 @@
       </select>
       @if (storeError(); as message) {
         <span class="field-error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ message }}</span>
         </span>
       }
     </label>
 
     <label class="kora-label" for="movement-stock">
-      <span class="kora-label__text">Stock line *</span>
+      <span class="kora-label__text">Ligne de stock *</span>
       <select
         id="movement-stock"
         class="kora-select"
@@ -78,7 +83,7 @@
         (change)="onStockChange($event)"
         [attr.aria-invalid]="stockError() ? 'true' : null"
       >
-        <option value="">Select a stocked variant</option>
+        <option value="">Sélectionnez une variante en stock</option>
         @for (stock of storeStocks(); track stock.id) {
           <option [value]="stock.id">
             {{ stock.productName }} · {{ stock.variantName }} ({{ stock.sku }})
@@ -87,7 +92,9 @@
       </select>
       @if (stockError(); as message) {
         <span class="field-error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ message }}</span>
         </span>
       }
@@ -97,15 +104,15 @@
       <div class="status-banner status-banner--info" role="status">
         <span class="material-symbols-outlined" aria-hidden="true">info</span>
         <span>
-          This store has no stock lines yet. Open a stock line from Stores or
-          Products first.
+          Ce magasin ne possède pas encore de lignes de stock. Ouvrez d'abord
+          une ligne de stock depuis les magasins ou les produits.
         </span>
       </div>
     }
 
     <div class="kora-dialog__row-2">
       <label class="kora-label" for="movement-quantity">
-        <span class="kora-label__text">Quantity *</span>
+        <span class="kora-label__text">Quantité *</span>
         <input
           id="movement-quantity"
           class="kora-input"
@@ -120,14 +127,16 @@
         />
         @if (quantityError(); as message) {
           <span class="field-error" role="alert">
-            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >error</span
+            >
             <span>{{ message }}</span>
           </span>
         }
       </label>
 
       <label class="kora-label" for="movement-occurred">
-        <span class="kora-label__text">Occurred at (optional)</span>
+        <span class="kora-label__text">Date et heure (facultatif)</span>
         <input
           id="movement-occurred"
           class="kora-input"
@@ -148,7 +157,7 @@
         (click)="onCancel()"
         [disabled]="saving()"
       >
-        Cancel
+        Annuler
       </button>
       <button
         matButton="filled"
@@ -157,7 +166,9 @@
         [disabled]="saving() || storeStocks().length === 0"
       >
         <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
-        <span>{{ saving() ? "Recording…" : "Record movement" }}</span>
+        <span>{{
+          saving() ? "Enregistrement…" : "Enregistrer un mouvement"
+        }}</span>
       </button>
     </div>
   </form>

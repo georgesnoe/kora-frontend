@@ -117,8 +117,8 @@ export class SuppliersPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          supplier ? "Supplier updated." : "Supplier created.",
-          "Dismiss",
+          supplier ? "Fournisseur mis à jour." : "Fournisseur créé.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -127,7 +127,7 @@ export class SuppliersPage {
 
   async removeSupplier(supplier: Supplier): Promise<void> {
     const confirmed = window.confirm(
-      `Delete supplier ${supplier.name}? This cannot be undone.`,
+      `Supprimer le fournisseur ${supplier.name} ? Cette action est irréversible.`,
     );
     if (!confirmed) {
       return;
@@ -135,13 +135,13 @@ export class SuppliersPage {
 
     try {
       await this.suppliers.remove(supplier.id);
-      this.snackBar.open("Supplier deleted.", "Dismiss", {
+      this.snackBar.open("Fournisseur supprimé.", "Fermer", {
         duration: 3000,
       });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not delete this supplier.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de supprimer ce fournisseur.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }

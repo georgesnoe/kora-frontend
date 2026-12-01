@@ -1,14 +1,14 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Procurement</p>
-      <h1>Suppliers</h1>
+      <p class="eyebrow">Approvisionnement</p>
+      <h1>Fournisseurs</h1>
       <p class="kora-lede">
-        Keep the vendor directory for
+        Tenez à jour le répertoire des fournisseurs de
         <strong>{{
-          workspace.activeEnterprise()?.name || "your workspace"
+          workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong>
-        current so purchase orders reference the right contact.
+        afin que les bons de commande référencent le bon contact.
       </p>
     </div>
 
@@ -21,15 +21,15 @@
           (click)="openSupplierDialog()"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>Add supplier</span>
+          <span>Ajouter un fournisseur</span>
         </button>
       </div>
     }
   </header>
 
   <app-workspace-empty-state
-    title="Set up your supplier directory"
-    description="Create an enterprise first, then add the vendors you purchase stock from."
+    title="Configurer votre répertoire de fournisseurs"
+    description="Créez d'abord une entreprise, puis ajoutez les fournisseurs auprès desquels vous achetez du stock."
   />
 
   @if (workspace.hasEnterprises()) {
@@ -41,24 +41,24 @@
     }
 
     @if (suppliers.loading()) {
-      <p class="results" aria-live="polite">Loading suppliers…</p>
+      <p class="results" aria-live="polite">Chargement des fournisseurs…</p>
     }
 
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ summary().total }}</strong> suppliers
+        <strong>{{ summary().total }}</strong> fournisseurs
       </span>
       <span class="kora-summary__item">
-        <strong>{{ summary().active }}</strong> active
+        <strong>{{ summary().active }}</strong> actifs
       </span>
       <span class="kora-summary__item">
-        <strong>{{ summary().inactive }}</strong> inactive
+        <strong>{{ summary().inactive }}</strong> inactifs
       </span>
     </div>
 
-    <section class="kora-toolbar" aria-label="Filter suppliers">
+    <section class="kora-toolbar" aria-label="Filtrer les fournisseurs">
       <label class="kora-label kora-toolbar__grow" for="supplier-search">
-        <span class="kora-label__text">Search</span>
+        <span class="kora-label__text">Recherche</span>
         <span class="kora-search">
           <span class="material-symbols-outlined" aria-hidden="true"
             >search</span
@@ -67,7 +67,7 @@
             id="supplier-search"
             class="kora-input"
             type="search"
-            placeholder="Name, code, contact, email, or phone"
+            placeholder="Nom, code, contact, e-mail ou téléphone"
             [value]="search()"
             (input)="onSearch($event)"
           />
@@ -75,39 +75,39 @@
       </label>
 
       <label class="kora-label" for="supplier-active-filter">
-        <span class="kora-label__text">Status</span>
+        <span class="kora-label__text">Statut</span>
         <select
           id="supplier-active-filter"
           class="kora-select"
           [value]="activeFilter()"
           (change)="onActiveFilterChange($event)"
         >
-          <option value="all">All suppliers</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
+          <option value="all">Tous les fournisseurs</option>
+          <option value="active">Actifs</option>
+          <option value="inactive">Inactifs</option>
         </select>
       </label>
     </section>
 
     <p class="results" aria-live="polite">
-      Showing {{ filtered().length }} of {{ suppliers.suppliers().length }}
-      suppliers
+      Affichage de {{ filtered().length }} fournisseurs sur
+      {{ suppliers.suppliers().length }}
     </p>
 
     @if (filtered().length) {
       <div class="kora-table-wrap">
         <table class="kora-table">
           <caption class="sr-only">
-            Supplier directory
+            Répertoire des fournisseurs
           </caption>
           <thead>
             <tr>
-              <th scope="col">Supplier</th>
+              <th scope="col">Fournisseur</th>
               <th scope="col">Code</th>
               <th scope="col">Contact</th>
-              <th scope="col">Email</th>
-              <th scope="col">Phone</th>
-              <th scope="col">Status</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Téléphone</th>
+              <th scope="col">Statut</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -130,7 +130,7 @@
                         : 'kora-tag--neutral')
                     "
                   >
-                    {{ supplier.isActive ? "Active" : "Inactive" }}
+                    {{ supplier.isActive ? "Actif" : "Inactif" }}
                   </span>
                 </td>
                 <td>
@@ -138,23 +138,23 @@
                     type="button"
                     class="kora-inline-btn"
                     (click)="openSupplierDialog(supplier)"
-                    [attr.aria-label]="'Edit supplier ' + supplier.name"
+                    [attr.aria-label]="'Modifier le fournisseur ' + supplier.name"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true"
                       >edit</span
                     >
-                    <span>Edit</span>
+                    <span>Modifier</span>
                   </button>
                   <button
                     type="button"
                     class="kora-inline-btn kora-inline-btn--danger"
                     (click)="removeSupplier(supplier)"
-                    [attr.aria-label]="'Delete supplier ' + supplier.name"
+                    [attr.aria-label]="'Supprimer le fournisseur ' + supplier.name"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true"
                       >delete</span
                     >
-                    <span>Delete</span>
+                    <span>Supprimer</span>
                   </button>
                 </td>
               </tr>
@@ -170,15 +170,15 @@
         <strong>
           {{
             hasFilters()
-              ? "No suppliers match these filters"
-              : "No suppliers yet"
+              ? "Aucun fournisseur ne correspond à ces filtres"
+              : "Aucun fournisseur pour le moment"
           }}
         </strong>
         <span>
           {{
             hasFilters()
-              ? "Try a different search term or status."
-              : "Add your first supplier to start creating purchase orders."
+              ? "Essayez un autre terme de recherche ou un autre statut."
+              : "Ajoutez votre premier fournisseur pour commencer à créer des bons de commande."
           }}
         </span>
         @if (hasFilters()) {
@@ -188,7 +188,7 @@
             type="button"
             (click)="clearFilters()"
           >
-            Reset filters
+            Réinitialiser les filtres
           </button>
         } @else {
           <button
@@ -197,7 +197,7 @@
             type="button"
             (click)="openSupplierDialog()"
           >
-            Add first supplier
+            Ajouter le premier fournisseur
           </button>
         }
       </div>

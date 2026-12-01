@@ -69,19 +69,19 @@ function toLocalInputValue(iso?: string): string {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit stock count" : "New stock count" }}</h2>
+          <h2>{{ isEdit ? "Modifier l'inventaire" : "Nouvel inventaire" }}</h2>
           <p>
             {{
               isEdit
-                ? "Adjust the lines for this draft count before starting it."
-                : "Record a physical count in " + storeName + "."
+                ? "Ajustez les lignes de ce brouillon d'inventaire avant de le démarrer."
+                : "Saisissez un inventaire physique dans " + storeName + "."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="onCancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -111,7 +111,7 @@ function toLocalInputValue(iso?: string): string {
 
       <form class="kora-dialog__form" (submit)="onSubmit($event)" novalidate>
         <label class="kora-label" for="inventory-reference">
-          <span class="kora-label__text">Reference *</span>
+          <span class="kora-label__text">Référence *</span>
           <input
             id="inventory-reference"
             class="kora-input"
@@ -142,7 +142,7 @@ function toLocalInputValue(iso?: string): string {
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="inventory-counted">
-            <span class="kora-label__text">Counted at (optional)</span>
+            <span class="kora-label__text">Compté le (facultatif)</span>
             <input
               id="inventory-counted"
               class="kora-input"
@@ -169,13 +169,13 @@ function toLocalInputValue(iso?: string): string {
           </label>
 
           <label class="kora-label" for="inventory-notes">
-            <span class="kora-label__text">Notes (optional)</span>
+            <span class="kora-label__text">Notes (facultatif)</span>
             <input
               id="inventory-notes"
               class="kora-input"
               type="text"
               maxlength="500"
-              placeholder="Count notes"
+              placeholder="Notes d'inventaire"
               [value]="notes()"
               (input)="onNotesInput($event)"
             />
@@ -184,13 +184,13 @@ function toLocalInputValue(iso?: string): string {
 
         @if (isEdit) {
           <p class="kora-lede">
-            The reference and store are fixed after a count is created.
+            La référence et le magasin sont figés après la création de l'inventaire.
           </p>
         }
 
         <div>
           <p class="kora-label__text" id="inventory-lines-label">
-            Counted lines *
+            Lignes comptées *
           </p>
           <app-line-items-editor
             mode="count"
@@ -206,10 +206,10 @@ function toLocalInputValue(iso?: string): string {
               <span>{{ message }}</span>
             </span>
           }
-          <ul class="line-hints" aria-label="On-hand stock for each line">
+          <ul class="line-hints" aria-label="Stock disponible pour chaque ligne">
             @for (line of lines(); track line.key; let index = $index) {
               <li>
-                <span>Line {{ index + 1 }}: {{ onHandHint(line) }}</span>
+                <span>Ligne {{ index + 1 }} : {{ onHandHint(line) }}</span>
               </li>
             }
           </ul>
@@ -223,7 +223,7 @@ function toLocalInputValue(iso?: string): string {
             (click)="onCancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -233,7 +233,7 @@ function toLocalInputValue(iso?: string): string {
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
-              saving() ? "Saving…" : isEdit ? "Save count" : "Create count"
+              saving() ? "Enregistrement…" : isEdit ? "Enregistrer l'inventaire" : "Créer l'inventaire"
             }}</span>
           </button>
         </div>
@@ -288,20 +288,20 @@ export class InventoryDialog {
 
   readonly referenceError = computed(() =>
     this.submitted() && !this.reference().trim()
-      ? "Enter a count reference."
+      ? "Saisissez une référence d'inventaire."
       : null,
   );
 
   readonly dateError = computed(() => {
     const value = this.countedAtText().trim();
     return this.submitted() && value && !this.isValidDate(value)
-      ? "Enter a valid count date and time."
+      ? "Saisissez une date et une heure d'inventaire valides."
       : null;
   });
 
   readonly linesError = computed(() =>
     this.submitted() && !this.hasValidLines()
-      ? "Add at least one line with a variant and a counted quantity of 0 or more."
+      ? "Ajoutez au moins une ligne avec une variante et une quantité comptée supérieure ou égale à 0."
       : null,
   );
 
@@ -319,14 +319,14 @@ export class InventoryDialog {
 
   onHandHint(line: DraftLine): string {
     if (!line.variantId) {
-      return "Select a variant to see on-hand stock.";
+      return "Sélectionnez une variante pour voir le stock disponible.";
     }
     const quantity = this.onHand().get(line.variantId) ?? 0;
     const variant = this.workspace
       .variants()
       .find((item) => item.id === line.variantId);
     const unit = variant ? UNIT_META[variant.unit].short : "";
-    return `On hand in this store: ${formatNumber(quantity)}${unit ? ` ${unit}` : ""}`;
+    return `Stock disponible dans ce magasin : ${formatNumber(quantity)}${unit ? ` ${unit}` : ""}`;
   }
 
   onCancel(): void {
@@ -380,7 +380,7 @@ export class InventoryDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.formError.set(
-        toApiFailure(error, "We could not save this count.").message,
+        toApiFailure(error, "Impossible d'enregistrer cet inventaire.").message,
       );
     } finally {
       this.saving.set(false);

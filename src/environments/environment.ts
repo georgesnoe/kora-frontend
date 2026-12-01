@@ -4,6 +4,6 @@
  * Regenerate with: bun run env
  */
 export const environment = {
-  production: false,
+  production: true,
   apiBaseUrl: "",
 } as const;

@@ -208,7 +208,7 @@ export class InventoriesPage {
   openInventoryDialog(inventory?: Inventory): void {
     const storeId = this.storeId();
     if (!storeId) {
-      this.snackBar.open("Choose a store before starting a count.", "Dismiss", {
+      this.snackBar.open("Choisissez un magasin avant de démarrer un inventaire.", "Fermer", {
         duration: 4000,
       });
       return;
@@ -223,8 +223,8 @@ export class InventoriesPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          inventory ? "Count updated." : "Count created.",
-          "Dismiss",
+          inventory ? "Inventaire mis à jour." : "Inventaire créé.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -249,15 +249,15 @@ export class InventoriesPage {
       await this.inventoriesService.action(storeId, inventory.id, action);
       const message =
         action === "start"
-          ? "Count started."
+          ? "Inventaire démarré."
           : action === "complete"
-            ? "Count completed and variance posted."
-            : "Count cancelled.";
-      this.snackBar.open(message, "Dismiss", { duration: 3000 });
+            ? "Inventaire terminé et écart enregistré."
+            : "Inventaire annulé.";
+      this.snackBar.open(message, "Fermer", { duration: 3000 });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not update this count.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de mettre à jour cet inventaire.").message,
+        "Fermer",
         { duration: 4000 },
       );
     } finally {

@@ -1,12 +1,12 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Inter-store stock</p>
-      <h1>Stock transfers</h1>
+      <p class="eyebrow">Stock inter-magasins</p>
+      <h1>Transferts de stock</h1>
       <p class="kora-lede">
-        Plan and track stock moving between the stores of
+        Planifiez et suivez le stock transféré entre les magasins de
         <strong>{{
-          workspace.activeEnterprise()?.name || "your workspace"
+          workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong
         >.
       </p>
@@ -22,7 +22,7 @@
           [disabled]="workspace.stores().length < 2"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>New transfer</span>
+          <span>Nouveau transfert</span>
         </button>
       </div>
     }
@@ -45,25 +45,25 @@
         aria-busy="true"
       >
         <span class="material-symbols-outlined" aria-hidden="true">sync</span>
-        <span>Loading transfers…</span>
+        <span>Chargement des transferts…</span>
       </div>
     }
 
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ summary().count }}</strong> transfers
+        <strong>{{ summary().count }}</strong> transferts
       </span>
       <span class="kora-summary__item">
-        <strong>{{ number(summary().unitsInTransit) }}</strong> units in transit
+        <strong>{{ number(summary().unitsInTransit) }}</strong> unités en transit
       </span>
       <span class="kora-summary__item">
-        <strong>{{ summary().completed }}</strong> completed
+        <strong>{{ summary().completed }}</strong> terminés
       </span>
     </div>
 
-    <section class="kora-toolbar" aria-label="Filter transfers">
+    <section class="kora-toolbar" aria-label="Filtrer les transferts">
       <label class="kora-label kora-toolbar__grow">
-        <span class="kora-label__text">Search</span>
+        <span class="kora-label__text">Recherche</span>
         <span class="kora-search">
           <span class="material-symbols-outlined" aria-hidden="true"
             >search</span
@@ -71,7 +71,7 @@
           <input
             class="kora-input"
             type="search"
-            placeholder="Reference, store, or SKU"
+            placeholder="Référence, magasin ou SKU"
             [value]="search()"
             (input)="onSearch($event)"
           />
@@ -79,13 +79,13 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Status</span>
+        <span class="kora-label__text">Statut</span>
         <select
           class="kora-select"
           [value]="statusFilter()"
           (change)="onStatusChange($event)"
         >
-          <option value="all">All statuses</option>
+          <option value="all">Tous les statuts</option>
           @for (status of statuses; track status) {
             <option [value]="status">{{ meta(status).label }}</option>
           }
@@ -94,9 +94,8 @@
     </section>
 
     <p class="results" aria-live="polite">
-      Showing {{ filtered().length }} of
+      Affichage de {{ filtered().length }} transferts sur
       {{ transfersService.transfers().length }}
-      transfers
     </p>
 
     @if (filtered().length) {
@@ -104,11 +103,11 @@
         <table class="kora-table">
           <thead>
             <tr>
-              <th scope="col">Reference</th>
-              <th scope="col">Source → destination</th>
-              <th scope="col">Status</th>
+              <th scope="col">Référence</th>
+              <th scope="col">Origine → destination</th>
+              <th scope="col">Statut</th>
               <th scope="col" class="numeric">Units</th>
-              <th scope="col">Requested</th>
+              <th scope="col">Demandé</th>
               <th scope="col" class="numeric">Lines</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
@@ -150,24 +149,24 @@
                         selectedId() === transfer.id ? 'transfer-detail' : null
                       "
                       [attr.aria-label]="
-                        (selectedId() === transfer.id ? 'Hide' : 'View') +
+                        (selectedId() === transfer.id ? 'Masquer' : 'Voir') +
                         ' transfer ' +
                         transfer.reference
                       "
                       (click)="toggleSelected(transfer.id)"
                     >
-                      {{ selectedId() === transfer.id ? "Hide" : "View" }}
+                      {{ selectedId() === transfer.id ? "Masquer" : "Voir" }}
                     </button>
                     @if (transfer.status === "DRAFT") {
                       <button
                         type="button"
                         class="kora-inline-btn"
                         [attr.aria-label]="
-                          'Edit transfer ' + transfer.reference
+                          'Modifier le transfert ' + transfer.reference
                         "
                         (click)="openTransferDialog(transfer)"
                       >
-                        Edit
+                        Modifier
                       </button>
                     }
                   </span>
@@ -182,17 +181,17 @@
         <section
           id="transfer-detail"
           class="kora-card kora-panel detail"
-          [attr.aria-label]="'Details for transfer ' + transfer.reference"
+          [attr.aria-label]="'Détails du transfert ' + transfer.reference"
         >
           <div class="kora-panel__head">
             <div>
               <h2>{{ transfer.reference }}</h2>
               <p>
                 {{ storeLabel(transfer.sourceStoreId) }} →
-                {{ storeLabel(transfer.destinationStoreId) }} · Requested
+                {{ storeLabel(transfer.destinationStoreId) }} · Demandé le
                 {{ dateTime(transfer.requestedAt) }}
                 @if (transfer.completedAt) {
-                  · Completed {{ date(transfer.completedAt) }}
+                  · Terminé le {{ date(transfer.completedAt) }}
                 }
               </p>
             </div>
@@ -203,7 +202,7 @@
                   class="kora-inline-btn"
                   (click)="openTransferDialog(transfer)"
                 >
-                  Edit
+                  Modifier
                 </button>
                 <button
                   type="button"
@@ -211,7 +210,7 @@
                   [disabled]="busyId() === transfer.id"
                   (click)="runAction(transfer, 'ship')"
                 >
-                  Ship
+                  Expédier
                 </button>
                 <button
                   type="button"
@@ -219,7 +218,7 @@
                   [disabled]="busyId() === transfer.id"
                   (click)="runAction(transfer, 'cancel')"
                 >
-                  Cancel transfer
+                  Annuler le transfert
                 </button>
               } @else if (transfer.status === "IN_TRANSIT") {
                 <button
@@ -228,7 +227,7 @@
                   [disabled]="busyId() === transfer.id"
                   (click)="runAction(transfer, 'complete')"
                 >
-                  Complete
+                  Terminer
                 </button>
                 <button
                   type="button"
@@ -236,7 +235,7 @@
                   [disabled]="busyId() === transfer.id"
                   (click)="runAction(transfer, 'cancel')"
                 >
-                  Cancel transfer
+                  Annuler le transfert
                 </button>
               }
               <button
@@ -244,7 +243,7 @@
                 class="kora-inline-btn"
                 (click)="closeDetail()"
               >
-                Close
+                Fermer
               </button>
             </div>
           </div>
@@ -258,7 +257,7 @@
               <table class="kora-table">
                 <thead>
                   <tr>
-                    <th scope="col">Variant</th>
+                    <th scope="col">Variante</th>
                     <th scope="col">SKU</th>
                     <th scope="col" class="numeric">Quantity</th>
                     <th scope="col" class="numeric">Received</th>
@@ -281,7 +280,7 @@
           } @else {
             <div class="kora-empty">
               <strong>No lines on this transfer</strong>
-              <span>Edit the transfer to add the stock being moved.</span>
+              <span>Modifier the transfer to add the stock being moved.</span>
             </div>
           }
         </section>
@@ -294,15 +293,15 @@
         <strong>
           {{
             hasFilters()
-              ? "No transfers match these filters"
-              : "No transfers yet"
+              ? "Aucun transfert ne correspond à ces filtres"
+              : "Aucun transfert pour le moment"
           }}
         </strong>
         <span>
           {{
             hasFilters()
-              ? "Try a different search term or reset the filters."
-              : "Create a transfer to move stock between two stores."
+              ? "Essayez un autre terme de recherche ou réinitialisez les filtres."
+              : "Créez un transfert pour déplacer du stock entre deux magasins."
           }}
         </span>
         @if (hasFilters()) {
@@ -312,7 +311,7 @@
             type="button"
             (click)="clearFilters()"
           >
-            Reset filters
+            Réinitialiser les filtres
           </button>
         }
       </div>

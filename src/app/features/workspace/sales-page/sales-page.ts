@@ -169,7 +169,7 @@ export class SalesPage {
 
   storeName(storeId: string): string {
     const store = this.workspace.stores().find((item) => item.id === storeId);
-    return store ? (store.name ?? store.location) : "Unknown store";
+    return store ? (store.name ?? store.location) : "Magasin inconnu";
   }
 
   selectSale(sale: Sale): void {
@@ -196,8 +196,8 @@ export class SalesPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          sale ? "Sale updated." : "Sale created.",
-          "Dismiss",
+          sale ? "Vente mise à jour." : "Vente créée.",
+          "Fermer",
           { duration: 3000 },
         );
         void this.salesService.load(storeId, true);
@@ -219,7 +219,7 @@ export class SalesPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Payment recorded.", "Dismiss", {
+        this.snackBar.open("Paiement enregistré.", "Fermer", {
           duration: 3000,
         });
         void this.salesService.loadPayments(storeId, sale.id);
@@ -237,15 +237,15 @@ export class SalesPage {
       await this.salesService.action(storeId, sale.id, action);
       const message =
         action === "complete"
-          ? "Sale completed."
+          ? "Vente terminée."
           : action === "cancel"
-            ? "Sale cancelled."
-            : "Sale refunded.";
-      this.snackBar.open(message, "Dismiss", { duration: 3000 });
+            ? "Vente annulée."
+            : "Vente remboursée.";
+      this.snackBar.open(message, "Fermer", { duration: 3000 });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not update this sale.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de mettre à jour cette vente.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }
@@ -259,11 +259,11 @@ export class SalesPage {
 
     try {
       await this.salesService.deletePayment(storeId, sale.id, payment.id);
-      this.snackBar.open("Payment deleted.", "Dismiss", { duration: 3000 });
+      this.snackBar.open("Paiement supprimé.", "Fermer", { duration: 3000 });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not delete this payment.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de supprimer ce paiement.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }

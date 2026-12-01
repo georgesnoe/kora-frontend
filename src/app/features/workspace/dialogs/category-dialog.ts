@@ -58,36 +58,43 @@ import { toApiFailure } from "../../../core/utils/api-error";
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>Categories</h2>
-          <p>Global product categories shared across workspaces.</p>
+          <h2>Catégories</h2>
+          <p>
+            Catégories de produits globales partagées entre les espaces de
+            travail.
+          </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="close()"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >close</span
+          >
         </button>
       </div>
 
       @if (error(); as errorText) {
         <div class="status-banner status-banner--error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ errorText }}</span>
         </div>
       }
 
       <form class="cat-create" (submit)="create($event)" novalidate>
         <label class="kora-label" for="cat-new-name">
-          <span class="kora-label__text">New category</span>
+          <span class="kora-label__text">Nouvelle catégorie</span>
           <input
             id="cat-new-name"
             class="kora-input"
             type="text"
             [value]="newName()"
             (input)="onNewNameInput($event)"
-            placeholder="e.g. Beverages"
+            placeholder="p. ex. Boissons"
             maxlength="255"
             [attr.aria-invalid]="newNameError() ? 'true' : null"
           />
@@ -99,13 +106,15 @@ import { toApiFailure } from "../../../core/utils/api-error";
           [disabled]="saving()"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>Add</span>
+          <span>Ajouter</span>
         </button>
       </form>
 
       @if (newNameError(); as message) {
         <p class="field-error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ message }}</span>
         </p>
       }
@@ -125,7 +134,7 @@ import { toApiFailure } from "../../../core/utils/api-error";
                     type="text"
                     [value]="editName()"
                     (input)="onEditNameInput($event)"
-                    aria-label="Category name"
+                    aria-label="Nom de la catégorie"
                     maxlength="255"
                   />
                   <button
@@ -133,7 +142,7 @@ import { toApiFailure } from "../../../core/utils/api-error";
                     class="kora-inline-btn"
                     [disabled]="saving()"
                   >
-                    Save
+                    Enregistrer
                   </button>
                   <button
                     type="button"
@@ -141,7 +150,7 @@ import { toApiFailure } from "../../../core/utils/api-error";
                     (click)="cancelEdit()"
                     [disabled]="saving()"
                   >
-                    Cancel
+                    Annuler
                   </button>
                 </form>
               } @else {
@@ -154,7 +163,7 @@ import { toApiFailure } from "../../../core/utils/api-error";
                   <span class="material-symbols-outlined" aria-hidden="true"
                     >edit</span
                   >
-                  <span>Rename</span>
+                  <span>Renommer</span>
                 </button>
               }
             </li>
@@ -162,8 +171,10 @@ import { toApiFailure } from "../../../core/utils/api-error";
         </ul>
       } @else {
         <div class="kora-empty">
-          <strong>No categories yet</strong>
-          <span>Create a category above before adding products.</span>
+          <strong>Aucune catégorie pour le moment</strong>
+          <span
+            >Créez une catégorie ci-dessus avant d'ajouter des produits.</span
+          >
         </div>
       }
 
@@ -174,7 +185,7 @@ import { toApiFailure } from "../../../core/utils/api-error";
           type="button"
           (click)="close()"
         >
-          Done
+          Terminé
         </button>
       </div>
     </div>
@@ -196,7 +207,7 @@ export class CategoryDialog {
       return null;
     }
     return this.newName().trim().length === 0
-      ? "Enter a category name."
+      ? "Saisissez un nom de catégorie."
       : null;
   });
 
@@ -239,7 +250,8 @@ export class CategoryDialog {
       this.submitted.set(false);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not create this category.").message,
+        toApiFailure(error, "Nous n’avons pas pu créer cette catégorie.")
+          .message,
       );
     } finally {
       this.saving.set(false);
@@ -250,7 +262,7 @@ export class CategoryDialog {
     event.preventDefault();
     const trimmed = this.editName().trim();
     if (!trimmed) {
-      this.error.set("Category name cannot be empty.");
+      this.error.set("Le nom de la catégorie ne peut pas être vide.");
       return;
     }
 
@@ -261,7 +273,8 @@ export class CategoryDialog {
       this.editingId.set(null);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not rename this category.").message,
+        toApiFailure(error, "Nous n’avons pas pu renommer cette catégorie.")
+          .message,
       );
     } finally {
       this.saving.set(false);

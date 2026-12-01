@@ -14,7 +14,7 @@ function moneyFormatter(currency: string, maximumFractionDigits: number) {
     return cached;
   }
 
-  const formatter = new Intl.NumberFormat("en-US", {
+  const formatter = new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency,
     minimumFractionDigits: 0,
@@ -33,7 +33,7 @@ export function formatMoney(
 }
 
 export function formatNumber(value: number, maximumFractionDigits = 3): string {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("fr-FR", {
     maximumFractionDigits,
   }).format(value);
 }
@@ -81,13 +81,13 @@ export function dayLabel(value: string | number, now = Date.now()): string {
   const diff = Math.round((today - day) / 86_400_000);
 
   if (diff === 0) {
-    return "Today";
+    return "Aujourd'hui";
   }
   if (diff === 1) {
-    return "Yesterday";
+    return "Hier";
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("fr-FR", {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -101,49 +101,49 @@ export function relativeTime(value: string | number, now = Date.now()): string {
   );
 
   if (diffSeconds < 60) {
-    return "just now";
+    return "à l'instant";
   }
 
   const minutes = Math.round(diffSeconds / 60);
   if (minutes < 60) {
-    return `${minutes} min ago`;
+    return `il y a ${minutes} min`;
   }
 
   const hours = Math.round(minutes / 60);
   if (hours < 24) {
-    return `${hours} h ago`;
+    return `il y a ${hours} h`;
   }
 
   const days = Math.round(hours / 24);
   if (days < 7) {
-    return `${days} d ago`;
+    return `il y a ${days} j`;
   }
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("fr-FR", {
     month: "short",
     day: "numeric",
   }).format(new Date(value));
 }
 
 export function formatDate(value: string | number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
+  return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
+    month: "short",
     year: "numeric",
   }).format(new Date(value));
 }
 
 export function formatShortDate(value: string | number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
+  return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
+    month: "short",
   }).format(new Date(value));
 }
 
 export function formatDateTime(value: string | number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
+  return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
+    month: "short",
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));

@@ -2,13 +2,13 @@
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
       <p class="eyebrow">Commerce</p>
-      <h1>Sales</h1>
+      <h1>Ventes</h1>
       <p class="kora-lede">
-        Record sales, complete fulfilment, and track payments for
+        Enregistrez les ventes, finalisez les livraisons et suivez les paiements de
         <strong>{{
-          workspace.activeEnterprise()?.name || "your workspace"
+          workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong
-        >. Select a sale to review its lines and payments.
+        >. Selectionnez une vente pour consulter ses lignes et ses paiements.
       </p>
     </div>
 
@@ -22,7 +22,7 @@
           [disabled]="salesService.loading()"
         >
           <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon>
-          <span>Refresh</span>
+          <span>Actualiser</span>
         </button>
         <button
           matButton="filled"
@@ -32,7 +32,7 @@
           [disabled]="!effectiveStoreId() || workspace.variants().length === 0"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>New sale</span>
+          <span>Nouvelle vente</span>
         </button>
       </div>
     }
@@ -43,26 +43,26 @@
   @if (workspace.hasEnterprises()) {
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ summary().count }}</strong> sales
+        <strong>{{ summary().count }}</strong> ventes
       </span>
       <span class="kora-summary__item">
         <strong>{{ money(summary().revenue, workspace.currency()) }}</strong>
-        completed revenue
+        chiffre d'affaires réalisé
       </span>
       <span class="kora-summary__item">
         <strong>{{
           money(summary().outstanding, workspace.currency())
         }}</strong>
-        outstanding
+        à encaisser
       </span>
       <span class="kora-summary__item">
-        <strong>{{ storeStockCount() }}</strong> stock lines in store
+        <strong>{{ storeStockCount() }}</strong> lignes de stock en magasin
       </span>
     </div>
 
-    <section class="kora-toolbar" aria-label="Filter sales">
+    <section class="kora-toolbar" aria-label="Filtrer les ventes">
       <label class="kora-label">
-        <span class="kora-label__text">Store</span>
+        <span class="kora-label__text">Magasin</span>
         <select
           class="kora-select"
           [value]="effectiveStoreId()"
@@ -77,7 +77,7 @@
       </label>
 
       <label class="kora-label kora-toolbar__grow">
-        <span class="kora-label__text">Search</span>
+        <span class="kora-label__text">Recherche</span>
         <span class="kora-search">
           <span class="material-symbols-outlined" aria-hidden="true"
             >search</span
@@ -85,7 +85,7 @@
           <input
             class="kora-input"
             type="search"
-            placeholder="Reference, customer, or variant"
+            placeholder="Référence, client ou variante"
             [value]="search()"
             (input)="onSearch($event)"
           />
@@ -93,13 +93,13 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Status</span>
+        <span class="kora-label__text">Statut</span>
         <select
           class="kora-select"
           [value]="statusFilter()"
           (change)="onStatusChange($event)"
         >
-          <option value="all">All statuses</option>
+          <option value="all">Tous les statuts</option>
           @for (status of statuses; track status) {
             <option [value]="status">{{ statusMeta(status).label }}</option>
           }
@@ -115,7 +115,7 @@
     }
 
     @if (salesService.loading()) {
-      <p class="results" aria-live="polite">Loading sales…</p>
+      <p class="results" aria-live="polite">Chargement des ventes…</p>
     }
 
     @if (filtered().length) {
@@ -123,14 +123,14 @@
         <table class="kora-table">
           <thead>
             <tr>
-              <th scope="col">Reference</th>
-              <th scope="col">Customer</th>
-              <th scope="col">Store</th>
-              <th scope="col">Status</th>
+              <th scope="col">Référence</th>
+              <th scope="col">Client</th>
+              <th scope="col">Magasin</th>
+              <th scope="col">Statut</th>
               <th scope="col" class="numeric">Total</th>
-              <th scope="col" class="numeric">Due</th>
-              <th scope="col">Sold at</th>
-              <th scope="col" class="numeric">Lines</th>
+              <th scope="col" class="numeric">À régler</th>
+              <th scope="col">Vendue le</th>
+              <th scope="col" class="numeric">Lignes</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -146,7 +146,7 @@
                     {{ sale.reference }}
                   </button>
                 </td>
-                <td>{{ sale.customerName || "Walk-in" }}</td>
+                <td>{{ sale.customerName || "Client de passage" }}</td>
                 <td>{{ storeName(sale.storeId) }}</td>
                 <td>
                   <span
@@ -177,18 +177,18 @@
                       type="button"
                       class="kora-inline-btn"
                       (click)="selectSale(sale)"
-                      [attr.aria-label]="'View sale ' + sale.reference"
+                      [attr.aria-label]="'Voir la vente ' + sale.reference"
                     >
-                      View
+                      Voir
                     </button>
                     <button
                       type="button"
                       class="kora-inline-btn"
                       (click)="openSaleDialog(sale)"
                       [disabled]="sale.status !== 'DRAFT'"
-                      [attr.aria-label]="'Edit sale ' + sale.reference"
+                      [attr.aria-label]="'Modifier la vente ' + sale.reference"
                     >
-                      Edit
+                      Modifier
                     </button>
                   </div>
                 </td>
@@ -202,16 +202,16 @@
         <span class="material-symbols-outlined" aria-hidden="true"
           >receipt_long</span
         >
-        <strong>No sales to show</strong>
+        <strong>Aucune vente a afficher</strong>
         <span>
           {{
             search() || statusFilter() !== "all"
-              ? "Try a different search term or status filter."
-              : "Create your first sale to start tracking revenue and payments."
+              ? "Essayez un autre terme de recherche ou un autre filtre de statut."
+              : "Créez votre première vente pour commencer à suivre le chiffre d'affaires et les paiements."
           }}
         </span>
         @if (!effectiveStoreId() || workspace.variants().length === 0) {
-          <span>Add a store and at least one product variant first.</span>
+          <span>Ajoutez un magasin et au moins une variante de produit.</span>
         }
       </div>
     }
@@ -223,7 +223,7 @@
             <h2 id="sale-detail-title">{{ sale.reference }}</h2>
             <p>
               {{ storeName(sale.storeId) }} · {{ dateTime(sale.soldAt) }} ·
-              {{ sale.lines.length }} lines
+              {{ sale.lines.length }} lignes
             </p>
           </div>
           <div class="kora-page-actions">
@@ -240,28 +240,28 @@
               type="button"
               class="kora-inline-btn"
               (click)="closeDetail()"
-              aria-label="Close sale details"
+              aria-label="Fermer les détails de la vente"
             >
-              Close
+              Fermer
             </button>
           </div>
         </div>
 
-        <div class="kora-summary" aria-label="Sale totals">
+        <div class="kora-summary" aria-label="Totaux de la vente">
           <span class="kora-summary__item">
             Total <strong>{{ money(sale.total, workspace.currency()) }}</strong>
           </span>
           <span class="kora-summary__item">
-            Paid
+            Payé
             <strong>{{ money(sale.amountPaid, workspace.currency()) }}</strong>
           </span>
           <span class="kora-summary__item">
-            Due
+            À régler
             <strong>{{ money(sale.amountDue, workspace.currency()) }}</strong>
           </span>
           @if (sale.customerName) {
             <span class="kora-summary__item"
-              >Customer {{ sale.customerName }}</span
+              >Client {{ sale.customerName }}</span
             >
           }
         </div>
@@ -270,7 +270,7 @@
           <p class="lede-note">{{ sale.notes }}</p>
         }
 
-        <div class="detail-actions kora-page-actions" aria-label="Sale actions">
+        <div class="detail-actions kora-page-actions" aria-label="Actions de la vente">
           @switch (sale.status) {
             @case ("DRAFT") {
               <button
@@ -281,7 +281,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >edit</span
                 >
-                Edit
+                Modifier
               </button>
               <button
                 type="button"
@@ -291,7 +291,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >check_circle</span
                 >
-                Complete
+                Terminer
               </button>
               <button
                 type="button"
@@ -301,7 +301,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >block</span
                 >
-                Cancel
+                Annuler
               </button>
             }
             @case ("COMPLETED") {
@@ -314,7 +314,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >payments</span
                 >
-                Record payment
+                Enregistrer un paiement
               </button>
               <button
                 type="button"
@@ -324,29 +324,29 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >undo</span
                 >
-                Refund
+                Rembourser
               </button>
             }
             @default {
               <span class="kora-tag kora-tag--neutral">
-                No further actions for this sale.
+                Aucune autre action pour cette vente.
               </span>
             }
           }
         </div>
 
         <div class="detail-section">
-          <h3>Sale lines</h3>
+          <h3>Lignes de la vente</h3>
           <div class="kora-table-wrap">
             <table class="kora-table">
               <thead>
                 <tr>
-                  <th scope="col">Variant</th>
+                  <th scope="col">Variante</th>
                   <th scope="col">SKU</th>
-                  <th scope="col" class="numeric">Qty</th>
-                  <th scope="col" class="numeric">Unit price</th>
-                  <th scope="col" class="numeric">Discount</th>
-                  <th scope="col" class="numeric">Line total</th>
+                  <th scope="col" class="numeric">Quantite</th>
+                  <th scope="col" class="numeric">Prix unitaire</th>
+                  <th scope="col" class="numeric">Remise</th>
+                  <th scope="col" class="numeric">Total de la ligne</th>
                 </tr>
               </thead>
               <tbody>
@@ -376,8 +376,8 @@
         <div class="detail-section">
           <div class="kora-panel__head">
             <div>
-              <h3>Payments</h3>
-              <p>Payments recorded against this sale.</p>
+              <h3>Paiements</h3>
+              <p>Paiements enregistrés pour cette vente.</p>
             </div>
             @if (sale.status === "COMPLETED") {
               <button
@@ -389,13 +389,13 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >add</span
                 >
-                Record payment
+                Enregistrer un paiement
               </button>
             }
           </div>
 
           @if (salesService.paymentsLoading()) {
-            <p class="results" aria-live="polite">Loading payments…</p>
+            <p class="results" aria-live="polite">Chargement des paiements…</p>
           }
 
           @if (salesService.payments().length) {
@@ -403,10 +403,10 @@
               <table class="kora-table">
                 <thead>
                   <tr>
-                    <th scope="col">Method</th>
-                    <th scope="col" class="numeric">Amount</th>
-                    <th scope="col">Paid at</th>
-                    <th scope="col">Reference</th>
+                    <th scope="col">Méthode</th>
+                    <th scope="col" class="numeric">Montant</th>
+                    <th scope="col">Paye le</th>
+                    <th scope="col">Référence</th>
                     <th scope="col"><span class="sr-only">Actions</span></th>
                   </tr>
                 </thead>
@@ -429,11 +429,11 @@
                           class="kora-inline-btn kora-inline-btn--danger"
                           (click)="deletePayment(sale, payment)"
                           [attr.aria-label]="
-                            'Delete payment ' +
+                            'Supprimer le paiement ' +
                             (payment.reference || payment.id)
                           "
                         >
-                          Delete
+                          Supprimer
                         </button>
                       </td>
                     </tr>
@@ -446,8 +446,8 @@
               <span class="material-symbols-outlined" aria-hidden="true"
                 >payments</span
               >
-              <strong>No payments recorded</strong>
-              <span>Record a payment once the sale is completed.</span>
+              <strong>Aucun paiement enregistre</strong>
+              <span>Enregistrez un paiement une fois la vente terminee.</span>
             </div>
           }
         </div>

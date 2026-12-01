@@ -1,9 +1,10 @@
 <app-auth-layout>
   <header class="auth-head">
-    <p class="eyebrow">Create account</p>
-    <h2>Sign up for Kora</h2>
+    <p class="eyebrow">Créer un compte</p>
+    <h2>Inscrivez-vous à Kora</h2>
     <p class="auth-head__sub">
-      We will email you a verification code to confirm your address.
+      Nous vous enverrons un code de vérification par e-mail pour confirmer
+      votre adresse.
     </p>
   </header>
 
@@ -18,7 +19,7 @@
             routerLink="/login"
             [queryParams]="{ email: model().email }"
           >
-            Go to sign in
+            Aller à la connexion
           </a>
         }
       </span>
@@ -31,7 +32,7 @@
       class="kora-field"
       subscriptSizing="dynamic"
     >
-      <mat-label>Full name</mat-label>
+      <mat-label>Nom complet</mat-label>
       <mat-icon matPrefix fontSet="material-symbols-outlined">person</mat-icon>
       <input
         id="signup-name"
@@ -58,7 +59,7 @@
       class="kora-field"
       subscriptSizing="dynamic"
     >
-      <mat-label>Email address</mat-label>
+      <mat-label>Adresse e-mail</mat-label>
       <mat-icon matPrefix fontSet="material-symbols-outlined">
         alternate_email
       </mat-icon>
@@ -89,7 +90,7 @@
       class="kora-field"
       subscriptSizing="dynamic"
     >
-      <mat-label>Password</mat-label>
+      <mat-label>Mot de passe</mat-label>
       <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
       <input
         id="signup-password"
@@ -97,7 +98,7 @@
         [type]="showPassword() ? 'text' : 'password'"
         [formField]="signUpForm.password"
         autocomplete="new-password"
-        placeholder="At least 8 characters"
+        placeholder="Au moins 8 caractères"
         [attr.aria-invalid]="passwordError() ? 'true' : null"
         [attr.aria-describedby]="
           passwordError() ? 'signup-password-error' : 'signup-password-hint'
@@ -109,7 +110,11 @@
         type="button"
         class="kora-icon-button"
         (click)="togglePassword()"
-        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        [attr.aria-label]="
+          showPassword()
+            ? 'Masquer le mot de passe'
+            : 'Afficher le mot de passe'
+        "
         [attr.aria-pressed]="showPassword()"
       >
         <mat-icon fontSet="material-symbols-outlined">
@@ -117,7 +122,7 @@
         </mat-icon>
       </button>
       <mat-hint id="signup-password-hint">
-        At least 8 characters, including one letter and one number.
+        Au moins 8 caractères, dont une lettre et un chiffre.
       </mat-hint>
     </mat-form-field>
 
@@ -133,7 +138,7 @@
       class="kora-field"
       subscriptSizing="dynamic"
     >
-      <mat-label>Confirm password</mat-label>
+      <mat-label>Confirmer le mot de passe</mat-label>
       <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
       <input
         id="signup-confirm-password"
@@ -141,7 +146,7 @@
         [type]="showConfirmPassword() ? 'text' : 'password'"
         [formField]="signUpForm.confirmPassword"
         autocomplete="new-password"
-        placeholder="Re-enter your password"
+        placeholder="Confirmez votre mot de passe"
         [attr.aria-invalid]="confirmPasswordError() ? 'true' : null"
         [attr.aria-describedby]="
           confirmPasswordError() ? 'signup-confirm-error' : null
@@ -154,7 +159,9 @@
         class="kora-icon-button"
         (click)="toggleConfirmPassword()"
         [attr.aria-label]="
-          showConfirmPassword() ? 'Hide password' : 'Show password'
+          showConfirmPassword()
+            ? 'Masquer le mot de passe'
+            : 'Afficher le mot de passe'
         "
         [attr.aria-pressed]="showConfirmPassword()"
       >
@@ -179,22 +186,22 @@
     >
       @if (loading()) {
         <span class="spinner" aria-hidden="true"></span>
-        <span aria-live="polite">Creating account…</span>
+        <span aria-live="polite">Création du compte…</span>
       } @else {
-        <span>Create account</span>
+        <span>Créer un compte</span>
       }
     </button>
   </form>
 
   <div class="auth-foot">
     <p class="auth-switch">
-      Already have an account?
-      <a class="text-link" routerLink="/login">Sign in</a>
+      Vous avez déjà un compte ?
+      <a class="text-link" routerLink="/login">Se connecter</a>
     </p>
 
     <p class="auth-foot__secure">
       <span class="material-symbols-outlined" aria-hidden="true">info</span>
-      You will need access to this email address to finish verification.
+      Vous devrez accéder à cette adresse e-mail pour terminer la vérification.
     </p>
   </div>
 </app-auth-layout>

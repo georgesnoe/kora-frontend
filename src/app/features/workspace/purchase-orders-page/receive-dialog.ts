@@ -47,17 +47,17 @@ export interface ReceiveDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>Receive stock</h2>
+          <h2>Réceptionner le stock</h2>
           <p>
-            Record the delivered quantity for
+            Saisissez la quantité livrée pour
             <strong>{{ data.order.reference }}</strong
-            >. Received stock is added to the order's store.
+            >. Le stock réceptionné est ajouté au magasin de la commande.
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -80,16 +80,16 @@ export interface ReceiveDialogData {
           <div class="kora-table-wrap">
             <table class="kora-table receive-table">
               <caption class="sr-only">
-                Unreceived lines for
+                Lignes non réceptionnées pour
                 {{
                   data.order.reference
                 }}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Variant</th>
+                  <th scope="col">Variante</th>
                   <th scope="col" class="numeric">Remaining</th>
-                  <th scope="col">Receive now</th>
+                  <th scope="col">À réceptionner</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,7 +102,7 @@ export interface ReceiveDialogData {
                     <td class="numeric">{{ number(remaining(line)) }}</td>
                     <td>
                       <label class="sr-only" [attr.for]="'receive-' + line.id">
-                        Quantity to receive for {{ line.variantName }}
+                        Quantité à réceptionner pour {{ line.variantName }}
                       </label>
                       <input
                         class="receive-line"
@@ -156,7 +156,7 @@ export interface ReceiveDialogData {
               (click)="cancel()"
               [disabled]="saving()"
             >
-              Cancel
+              Annuler
             </button>
             <button
               matButton="filled"
@@ -165,7 +165,7 @@ export interface ReceiveDialogData {
               [disabled]="saving()"
             >
               <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
-              <span>{{ saving() ? "Receiving…" : "Receive stock" }}</span>
+              <span>{{ saving() ? "Réception…" : "Réceptionner le stock" }}</span>
             </button>
           </div>
         </form>
@@ -184,7 +184,7 @@ export interface ReceiveDialogData {
             type="button"
             (click)="cancel()"
           >
-            Close
+            Fermer
           </button>
         </div>
       }
@@ -236,10 +236,10 @@ export class ReceiveDialog {
     const quantity = Number(raw);
     const remaining = this.remaining(line);
     if (!raw.trim() || !Number.isFinite(quantity) || quantity <= 0) {
-      return "Enter a quantity above 0.";
+      return "Saisissez une quantité supérieure à 0.";
     }
     if (quantity > remaining) {
-      return `Only ${formatNumber(remaining)} remaining.`;
+      return `Il ne reste que ${formatNumber(remaining)}.`;
     }
     return null;
   }
@@ -285,7 +285,7 @@ export class ReceiveDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not receive this stock.").message,
+        toApiFailure(error, "Impossible de réceptionner ce stock.").message,
       );
     } finally {
       this.saving.set(false);

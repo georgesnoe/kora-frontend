@@ -10,11 +10,11 @@ export interface UnitMeta {
 }
 
 export const UNIT_META: Record<Unit, UnitMeta> = {
-  GRAM: { label: "Gram", short: "g" },
-  KILOGRAM: { label: "Kilogram", short: "kg" },
-  MILLILITER: { label: "Milliliter", short: "ml" },
-  LITER: { label: "Liter", short: "L" },
-  PIECE: { label: "Piece", short: "pc" },
+  GRAM: { label: "Gramme", short: "g" },
+  KILOGRAM: { label: "Kilogramme", short: "kg" },
+  MILLILITER: { label: "Millilitre", short: "ml" },
+  LITER: { label: "Litre", short: "L" },
+  PIECE: { label: "Pièce", short: "pc" },
 };
 
 export const UNITS: readonly Unit[] = [
@@ -96,8 +96,8 @@ export interface MovementMeta {
 }
 
 export const MOVEMENT_META: Record<MovementDirection, MovementMeta> = {
-  IN: { label: "Stock in", icon: "south_west", tone: "success" },
-  OUT: { label: "Stock out", icon: "north_east", tone: "danger" },
+  IN: { label: "Entrée de stock", icon: "south_west", tone: "success" },
+  OUT: { label: "Sortie de stock", icon: "north_east", tone: "danger" },
 };
 
 export interface StockMovement {

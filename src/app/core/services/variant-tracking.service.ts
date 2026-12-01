@@ -70,7 +70,7 @@ export class VariantTrackingService {
       this.packagings.set(packagings);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not load variant tracking data.").message,
+        toApiFailure(error, "Impossible de charger le suivi des variantes.").message,
       );
     } finally {
       this.loading.set(false);
@@ -193,7 +193,7 @@ export class VariantTrackingService {
     const context = this.context();
     const enterpriseId = this.workspace.activeEnterpriseId();
     if (!context || !enterpriseId) {
-      throw new Error("Select a product variant first.");
+      throw new Error("Sélectionnez d'abord une variante de produit.");
     }
     return `/api/enterprises/${enterpriseId}/products/${context.productId}/variants/${context.variantId}`;
   }

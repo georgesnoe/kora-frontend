@@ -13,7 +13,7 @@ export const routes: Routes = [
   },
   {
     path: "login",
-    title: "Sign in · Kora",
+    title: "Se connecter · Kora",
     canActivate: [guestGuard],
     loadComponent: () =>
       import("./features/auth/login-page/login-page").then(
@@ -22,7 +22,7 @@ export const routes: Routes = [
   },
   {
     path: "sign-up",
-    title: "Create your account · Kora",
+    title: "Créer votre compte · Kora",
     canActivate: [guestGuard],
     loadComponent: () =>
       import("./features/auth/sign-up-page/sign-up-page").then(
@@ -31,7 +31,7 @@ export const routes: Routes = [
   },
   {
     path: "verify",
-    title: "Verify your email · Kora",
+    title: "Vérifier votre e-mail · Kora",
     canActivate: [guestGuard, verificationGuard],
     loadComponent: () =>
       import("./features/auth/verify-page/verify-page").then(
@@ -56,7 +56,7 @@ export const routes: Routes = [
       },
       {
         path: "dashboard",
-        title: "Dashboard · Kora",
+        title: "Tableau de bord · Kora",
         loadComponent: () =>
           import("./features/workspace/dashboard-page/dashboard-page").then(
             (module) => module.DashboardPage,
@@ -64,7 +64,7 @@ export const routes: Routes = [
       },
       {
         path: "products",
-        title: "Products & stock · Kora",
+        title: "Produits et stocks · Kora",
         loadComponent: () =>
           import("./features/workspace/products-page/products-page").then(
             (module) => module.ProductsPage,
@@ -72,7 +72,7 @@ export const routes: Routes = [
       },
       {
         path: "stores",
-        title: "Stores · Kora",
+        title: "Magasins · Kora",
         loadComponent: () =>
           import("./features/workspace/stores-page/stores-page").then(
             (module) => module.StoresPage,
@@ -80,7 +80,7 @@ export const routes: Routes = [
       },
       {
         path: "movements",
-        title: "Stock movements · Kora",
+        title: "Mouvements de stock · Kora",
         loadComponent: () =>
           import("./features/workspace/movements-page/movements-page").then(
             (module) => module.MovementsPage,
@@ -88,7 +88,7 @@ export const routes: Routes = [
       },
       {
         path: "suppliers",
-        title: "Suppliers · Kora",
+        title: "Fournisseurs · Kora",
         loadComponent: () =>
           import("./features/workspace/suppliers-page/suppliers-page").then(
             (module) => module.SuppliersPage,
@@ -96,7 +96,7 @@ export const routes: Routes = [
       },
       {
         path: "purchase-orders",
-        title: "Purchase orders · Kora",
+        title: "Bons de commande · Kora",
         loadComponent: () =>
           import("./features/workspace/purchase-orders-page/purchase-orders-page").then(
             (module) => module.PurchaseOrdersPage,
@@ -104,7 +104,7 @@ export const routes: Routes = [
       },
       {
         path: "transfers",
-        title: "Stock transfers · Kora",
+        title: "Transferts de stock · Kora",
         loadComponent: () =>
           import("./features/workspace/transfers-page/transfers-page").then(
             (module) => module.TransfersPage,
@@ -112,7 +112,7 @@ export const routes: Routes = [
       },
       {
         path: "sales",
-        title: "Sales · Kora",
+        title: "Ventes · Kora",
         loadComponent: () =>
           import("./features/workspace/sales-page/sales-page").then(
             (module) => module.SalesPage,
@@ -120,7 +120,7 @@ export const routes: Routes = [
       },
       {
         path: "inventories",
-        title: "Stocktaking · Kora",
+        title: "Inventaires · Kora",
         loadComponent: () =>
           import("./features/workspace/inventories-page/inventories-page").then(
             (module) => module.InventoriesPage,
@@ -128,7 +128,7 @@ export const routes: Routes = [
       },
       {
         path: "tracking",
-        title: "Variant tracking · Kora",
+        title: "Suivi des variantes · Kora",
         loadComponent: () =>
           import("./features/workspace/tracking-page/tracking-page").then(
             (module) => module.VariantTrackingPage,
@@ -136,7 +136,7 @@ export const routes: Routes = [
       },
       {
         path: "enterprises/new",
-        title: "New enterprise · Kora",
+        title: "Nouvelle entreprise · Kora",
         loadComponent: () =>
           import("./features/workspace/enterprise-onboarding-page/enterprise-onboarding-page").then(
             (module) => module.EnterpriseOnboardingPage,
@@ -144,7 +144,7 @@ export const routes: Routes = [
       },
       {
         path: "reports",
-        title: "Reports · Kora",
+        title: "Rapports · Kora",
         loadComponent: () =>
           import("./features/workspace/reports-page/reports-page").then(
             (module) => module.ReportsPage,
@@ -152,7 +152,7 @@ export const routes: Routes = [
       },
       {
         path: "settings",
-        title: "Settings · Kora",
+        title: "Paramètres · Kora",
         loadComponent: () =>
           import("./features/workspace/settings-page/settings-page").then(
             (module) => module.SettingsPage,

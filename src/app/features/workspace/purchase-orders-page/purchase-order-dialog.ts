@@ -48,19 +48,19 @@ function toIsoDate(value: string): string | undefined {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit purchase order" : "New purchase order" }}</h2>
+          <h2>{{ isEdit ? "Modifier le bon de commande" : "Nouveau bon de commande" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update the expected date, notes, or order lines."
-                : "Choose a supplier and store, then add the items to order."
+                ? "Modifiez la date prévue, les notes ou les lignes de commande."
+                : "Choisissez un fournisseur et un magasin, puis ajoutez les articles à commander."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -81,7 +81,7 @@ function toIsoDate(value: string): string | undefined {
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <div class="dialog-scroll">
           <label class="kora-label" for="po-dlg-reference">
-            <span class="kora-label__text">Reference *</span>
+            <span class="kora-label__text">Référence *</span>
             <input
               id="po-dlg-reference"
               class="kora-input"
@@ -108,7 +108,7 @@ function toIsoDate(value: string): string | undefined {
 
           <div class="kora-dialog__row-2">
             <label class="kora-label" for="po-dlg-supplier">
-              <span class="kora-label__text">Supplier *</span>
+              <span class="kora-label__text">Fournisseur *</span>
               <select
                 id="po-dlg-supplier"
                 class="kora-select"
@@ -120,7 +120,7 @@ function toIsoDate(value: string): string | undefined {
                   supplierError() ? 'po-dlg-supplier-err' : null
                 "
               >
-                <option value="">Select a supplier</option>
+                <option value="">Sélectionnez un fournisseur</option>
                 @for (supplier of suppliers.suppliers(); track supplier.id) {
                   <option [value]="supplier.id">{{ supplier.name }}</option>
                 }
@@ -136,7 +136,7 @@ function toIsoDate(value: string): string | undefined {
             </label>
 
             <label class="kora-label" for="po-dlg-store">
-              <span class="kora-label__text">Store *</span>
+              <span class="kora-label__text">Magasin *</span>
               <select
                 id="po-dlg-store"
                 class="kora-select"
@@ -148,7 +148,7 @@ function toIsoDate(value: string): string | undefined {
                   storeError() ? 'po-dlg-store-err' : null
                 "
               >
-                <option value="">Select a store</option>
+                <option value="">Sélectionnez un magasin</option>
                 @for (store of workspace.stores(); track store.id) {
                   <option [value]="store.id">
                     {{ store.name || store.location }}
@@ -167,7 +167,7 @@ function toIsoDate(value: string): string | undefined {
           </div>
 
           <label class="kora-label" for="po-dlg-expected">
-            <span class="kora-label__text">Expected date (optional)</span>
+            <span class="kora-label__text">Date prévue (facultative)</span>
             <input
               id="po-dlg-expected"
               class="kora-input"
@@ -185,13 +185,13 @@ function toIsoDate(value: string): string | undefined {
               rows="3"
               [value]="notes()"
               (input)="onNotesInput($event)"
-              placeholder="Delivery instructions or terms"
+              placeholder="Instructions de livraison ou conditions"
               maxlength="2000"
             ></textarea>
           </label>
 
           <div class="kora-label">
-            <span class="kora-label__text">Order lines *</span>
+            <span class="kora-label__text">Lignes de commande *</span>
             <app-line-items-editor
               mode="cost"
               [variants]="variantOptions()"
@@ -216,7 +216,7 @@ function toIsoDate(value: string): string | undefined {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -226,7 +226,7 @@ function toIsoDate(value: string): string | undefined {
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
-              saving() ? "Saving…" : isEdit ? "Save order" : "Create order"
+              saving() ? "Enregistrement…" : isEdit ? "Enregistrer la commande" : "Créer la commande"
             }}</span>
           </button>
         </div>
@@ -301,7 +301,7 @@ export class PurchaseOrderDialog {
       return apiError;
     }
     if (this.submitted() && !this.isEdit && !this.reference().trim()) {
-      return "Enter an order reference.";
+      return "Saisissez une référence de commande.";
     }
     return null;
   });
@@ -312,7 +312,7 @@ export class PurchaseOrderDialog {
       return apiError;
     }
     if (this.submitted() && !this.isEdit && !this.supplierId()) {
-      return "Choose a supplier.";
+      return "Choisissez un fournisseur.";
     }
     return null;
   });
@@ -323,7 +323,7 @@ export class PurchaseOrderDialog {
       return apiError;
     }
     if (this.submitted() && !this.isEdit && !this.storeId()) {
-      return "Choose a store.";
+      return "Choisissez un magasin.";
     }
     return null;
   });
@@ -339,7 +339,7 @@ export class PurchaseOrderDialog {
 
     const lines = this.lines();
     if (lines.length === 0) {
-      return "Add at least one order line.";
+      return "Ajoutez au moins une ligne de commande.";
     }
 
     const invalid = lines.some((line) => {
@@ -355,7 +355,7 @@ export class PurchaseOrderDialog {
     });
 
     return invalid
-      ? "Every line needs a variant, a quantity above 0, and a non-negative unit cost."
+      ? "Chaque ligne doit comporter une variante, une quantité supérieure à 0 et un coût unitaire non négatif."
       : null;
   });
 
@@ -447,7 +447,7 @@ export class PurchaseOrderDialog {
       }
       this.dialogRef.close(true);
     } catch (error) {
-      const failure = toApiFailure(error, "We could not save this order.");
+      const failure = toApiFailure(error, "Impossible d'enregistrer cette commande.");
       this.error.set(failure.message);
       this.fieldErrors.set(failure.fieldErrors);
     } finally {

@@ -5,8 +5,8 @@
         <span class="material-symbols-outlined">mark_email_read</span>
       </div>
 
-      <p class="eyebrow">Code accepted</p>
-      <h2>Your email is verified</h2>
+      <p class="eyebrow">Code accepté</p>
+      <h2>Votre adresse e-mail est vérifiée</h2>
       <p class="verify-success__copy">{{ message }}</p>
 
       <a
@@ -15,7 +15,7 @@
         routerLink="/login"
         [queryParams]="{ email: normalizedIdentifier() }"
       >
-        Continue to sign in
+        Continuer vers la connexion
       </a>
 
       <button
@@ -24,26 +24,30 @@
         type="button"
         (click)="verifyAnother()"
       >
-        Verify another email
+        Vérifier une autre adresse e-mail
       </button>
     </div>
   } @else {
     <header class="auth-head">
-      <p class="eyebrow">Email verification</p>
-      <h2>Check your inbox</h2>
+      <p class="eyebrow">Vérification de l'e-mail</p>
+      <h2>Consultez votre boîte de réception</h2>
       <p class="auth-head__sub">
         @if (normalizedIdentifier(); as email) {
-          We sent a verification code to <strong>{{ email }}</strong
-          >. Enter it below to finish creating your account.
+          Nous avons envoyé un code de vérification à
+          <strong>{{ email }}</strong
+          >. Saisissez-le ci-dessous pour terminer la création de votre compte.
         } @else {
-          Enter the numeric code from the latest Kora email. The code is
-          single-use and expires shortly.
+          Saisissez le code numérique contenu dans le dernier e-mail de Kora. Ce
+          code est à usage unique et expire rapidement.
         }
       </p>
     </header>
 
     @if (resendNotice(); as noticeText) {
-      <div class="status-banner status-banner--success auth-banner" role="status">
+      <div
+        class="status-banner status-banner--success auth-banner"
+        role="status"
+      >
         <span class="material-symbols-outlined" aria-hidden="true">
           mark_email_unread
         </span>
@@ -64,7 +68,7 @@
         class="kora-field"
         subscriptSizing="dynamic"
       >
-        <mat-label>Email address</mat-label>
+        <mat-label>Adresse e-mail</mat-label>
         <mat-icon matPrefix fontSet="material-symbols-outlined">
           alternate_email
         </mat-icon>
@@ -99,7 +103,7 @@
         class="kora-field verify-code-field"
         subscriptSizing="dynamic"
       >
-        <mat-label>Verification code</mat-label>
+        <mat-label>Code de v?rification</mat-label>
         <mat-icon matPrefix fontSet="material-symbols-outlined">pin</mat-icon>
         <input
           id="verify-code"
@@ -113,7 +117,7 @@
           [attr.aria-invalid]="codeError() ? 'true' : null"
           [attr.aria-describedby]="codeError() ? 'verify-code-error' : null"
         />
-        <mat-hint>Digits only, exactly as shown in your email.</mat-hint>
+        <mat-hint>Saisissez uniquement les chiffres indiqu?s dans votre e-mail.</mat-hint>
       </mat-form-field>
 
       @if (codeError(); as message) {
@@ -135,7 +139,7 @@
           <span class="spinner" aria-hidden="true"></span>
           <span aria-live="polite">Verifying…</span>
         } @else {
-          <span>Verify email</span>
+          <span>V?rifier l?adresse e-mail</span>
         }
       </button>
 
@@ -146,16 +150,20 @@
         (click)="resendCode()"
         [disabled]="resending() || loading()"
       >
-        <mat-icon fontSet="material-symbols-outlined">forward_to_inbox</mat-icon>
-        <span>{{ resending() ? "Sending code…" : "Resend verification code" }}</span>
+        <mat-icon fontSet="material-symbols-outlined"
+          >forward_to_inbox</mat-icon
+        >
+        <span>{{
+          resending() ? "Sending code…" : "Renvoyer le code de v?rification"
+        }}</span>
       </button>
     </form>
 
     <div class="auth-foot">
       <p class="auth-switch">
-        Wrong email address?
+        Adresse e-mail incorrecte ?
         <a class="text-link" routerLink="/sign-up"
-          >Create a different account</a
+          >Cr?er un autre compte</a
         >
       </p>
 

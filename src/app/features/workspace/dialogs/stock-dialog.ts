@@ -23,32 +23,36 @@ export interface StockDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>Open stock line</h2>
+          <h2>Ouvrir une ligne de stock</h2>
           <p>
-            Start tracking a variant in a store with an optional opening
-            quantity.
+            Commencez à suivre une variante dans un magasin avec une quantité
+            initiale facultative.
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >close</span
+          >
         </button>
       </div>
 
       @if (error(); as errorText) {
         <div class="status-banner status-banner--error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ errorText }}</span>
         </div>
       }
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="stock-dlg-store">
-          <span class="kora-label__text">Store *</span>
+          <span class="kora-label__text">Magasin *</span>
           <select
             id="stock-dlg-store"
             class="kora-select"
@@ -56,7 +60,7 @@ export interface StockDialogData {
             (change)="onStoreChange($event)"
             [attr.aria-invalid]="storeError() ? 'true' : null"
           >
-            <option value="">Select a store</option>
+            <option value="">Sélectionnez un magasin</option>
             @for (store of workspace.stores(); track store.id) {
               <option [value]="store.id">
                 {{ store.name || store.location }} ({{ store.location }})
@@ -74,7 +78,7 @@ export interface StockDialogData {
         </label>
 
         <label class="kora-label" for="stock-dlg-variant">
-          <span class="kora-label__text">Variant *</span>
+          <span class="kora-label__text">Variante *</span>
           <select
             id="stock-dlg-variant"
             class="kora-select"
@@ -82,7 +86,7 @@ export interface StockDialogData {
             (change)="onVariantChange($event)"
             [attr.aria-invalid]="variantError() ? 'true' : null"
           >
-            <option value="">Select an unstocked variant</option>
+            <option value="">Sélectionnez une variante sans stock</option>
             @for (option of availableVariants(); track option.id) {
               <option [value]="option.id">
                 {{ productName(option.productId) }} · {{ option.name }} ({{
@@ -104,13 +108,18 @@ export interface StockDialogData {
 
         @if (storeId() && availableVariants().length === 0) {
           <div class="status-banner status-banner--info" role="status">
-            <span class="material-symbols-outlined" aria-hidden="true">info</span>
-            <span>Every variant in this enterprise is already stocked at this store.</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >info</span
+            >
+            <span
+              >Toutes les variantes de cette entreprise sont déjà en stock dans
+              ce magasin.</span
+            >
           </div>
         }
 
         <label class="kora-label" for="stock-dlg-qty">
-          <span class="kora-label__text">Initial quantity</span>
+          <span class="kora-label__text">Quantité initiale</span>
           <input
             id="stock-dlg-qty"
             class="kora-input"
@@ -140,16 +149,20 @@ export interface StockDialogData {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
             class="kora-cta kora-cta--inline"
             type="submit"
-            [disabled]="saving() || (!!storeId() && availableVariants().length === 0)"
+            [disabled]="
+              saving() || (!!storeId() && availableVariants().length === 0)
+            "
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
-            <span>{{ saving() ? "Opening…" : "Open stock line" }}</span>
+            <span>{{
+              saving() ? "Ouverture…" : "Ouvrir une ligne de stock"
+            }}</span>
           </button>
         </div>
       </form>
@@ -182,11 +195,11 @@ export class StockDialog {
   });
 
   readonly storeError = computed(() =>
-    this.submitted() && !this.storeId() ? "Choose a store." : null,
+    this.submitted() && !this.storeId() ? "Choisissez un magasin." : null,
   );
 
   readonly variantError = computed(() =>
-    this.submitted() && !this.variantId() ? "Choose a variant." : null,
+    this.submitted() && !this.variantId() ? "Choisissez une variante." : null,
   );
 
   readonly qtyError = computed(() => {
@@ -197,7 +210,7 @@ export class StockDialog {
         Number.isNaN(parsed) ||
         parsed < 0)
     ) {
-      return "Initial quantity must be 0 or greater.";
+      return "La quantité initiale doit être supérieure ou égale à 0.";
     }
     return null;
   });
@@ -205,7 +218,7 @@ export class StockDialog {
   productName(productId: string): string {
     return (
       this.workspace.products().find((p) => p.id === productId)?.name ??
-      "Product"
+      "Produit"
     );
   }
 
@@ -253,7 +266,8 @@ export class StockDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not open this stock line.").message,
+        toApiFailure(error, "Nous n’avons pas pu ouvrir cette ligne de stock.")
+          .message,
       );
     } finally {
       this.saving.set(false);

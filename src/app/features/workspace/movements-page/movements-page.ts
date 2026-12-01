@@ -193,7 +193,7 @@ export class MovementsPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Stock movement recorded.", "Dismiss", {
+        this.snackBar.open("Mouvement de stock enregistré.", "Fermer", {
           duration: 3000,
         });
       }

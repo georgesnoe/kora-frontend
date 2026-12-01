@@ -51,7 +51,7 @@ export class SalesService {
         ),
       );
     } catch (error) {
-      this.error.set(toApiFailure(error, "We could not load sales.").message);
+      this.error.set(toApiFailure(error, "Impossible de charger les ventes.").message);
     } finally {
       this.loading.set(false);
     }
@@ -70,7 +70,7 @@ export class SalesService {
       );
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not load payments.").message,
+        toApiFailure(error, "Impossible de charger les paiements.").message,
       );
     } finally {
       this.paymentsLoading.set(false);
@@ -195,7 +195,7 @@ export class SalesService {
   private enterpriseId(): string {
     const id = this.workspace.activeEnterpriseId();
     if (!id) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     return id;
   }

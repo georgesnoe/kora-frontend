@@ -1,11 +1,13 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Traceability ledger</p>
-      <h1>Stock movements</h1>
+      <p class="eyebrow">Registre de traçabilité</p>
+      <h1>Mouvements de stock</h1>
       <p class="kora-lede">
-        Every inbound and outbound stock movement across
-        <strong>{{ workspace.activeEnterprise()?.name || "your workspace" }}</strong
+        Tous les mouvements de stock entrants et sortants au sein de
+        <strong>{{
+          workspace.activeEnterprise()?.name || "votre espace de travail"
+        }}</strong
         >.
       </p>
     </div>
@@ -20,7 +22,7 @@
           [disabled]="workspace.stocks().length === 0"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>Record movement</span>
+          <span>Enregistrer un mouvement</span>
         </button>
       </div>
     }
@@ -31,25 +33,27 @@
   @if (workspace.hasEnterprises()) {
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ filtered().length }}</strong> movements
+        <strong>{{ filtered().length }}</strong> mouvements
       </span>
       <span class="kora-summary__item">
-        <strong>{{ number(totals().entries) }}</strong> units in
+        <strong>{{ number(totals().entries) }}</strong> unités entrées
       </span>
       <span class="kora-summary__item">
-        <strong>{{ number(totals().exits) }}</strong> units out
+        <strong>{{ number(totals().exits) }}</strong> unités sorties
       </span>
     </div>
 
-    <section class="kora-toolbar" aria-label="Filter movements">
+    <section class="kora-toolbar" aria-label="Filtrer les mouvements">
       <label class="kora-label kora-toolbar__grow">
-        <span class="kora-label__text">Search</span>
+        <span class="kora-label__text">Recherche</span>
         <span class="kora-search">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >search</span
+          >
           <input
             class="kora-input"
             type="search"
-            placeholder="Product, variant, SKU, or store"
+            placeholder="Produit, variante, SKU ou magasin"
             [value]="search()"
             (input)="onSearch($event)"
           />
@@ -57,13 +61,13 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Direction</span>
+        <span class="kora-label__text">Sens</span>
         <select
           class="kora-select"
           [value]="directionFilter()"
           (change)="onDirectionChange($event)"
         >
-          <option value="all">All movements</option>
+          <option value="all">Tous les mouvements</option>
           @for (dir of directions; track dir) {
             <option [value]="dir">{{ meta[dir].label }}</option>
           }
@@ -71,15 +75,17 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Store</span>
+        <span class="kora-label__text">Magasin</span>
         <select
           class="kora-select"
           [value]="storeFilter()"
           (change)="onStoreChange($event)"
         >
-          <option value="all">All stores</option>
+          <option value="all">Tous les magasins</option>
           @for (store of workspace.stores(); track store.id) {
-            <option [value]="store.id">{{ store.name || store.location }}</option>
+            <option [value]="store.id">
+              {{ store.name || store.location }}
+            </option>
           }
         </select>
       </label>
@@ -90,10 +96,12 @@
         @for (group of groups(); track group.label; let index = $index) {
           <section class="day" [attr.aria-labelledby]="'day-' + index">
             <div class="day__head">
-              <h2 class="day__title" [id]="'day-' + index">{{ group.label }}</h2>
+              <h2 class="day__title" [id]="'day-' + index">
+                {{ group.label }}
+              </h2>
               <span class="day__count">
                 {{ group.rows.length }}
-                {{ group.rows.length === 1 ? "movement" : "movements" }}
+                {{ group.rows.length === 1 ? "mouvement" : "mouvements" }}
               </span>
             </div>
 
@@ -103,7 +111,8 @@
                   <span
                     class="movement__icon"
                     [class]="
-                      'movement__icon movement__icon--' + meta[row.movement.type].tone
+                      'movement__icon movement__icon--' +
+                      meta[row.movement.type].tone
                     "
                   >
                     <span class="material-symbols-outlined" aria-hidden="true">
@@ -150,19 +159,21 @@
       </div>
     } @else {
       <div class="kora-empty">
-        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >history</span
+        >
         <strong>
           {{
             hasFilters()
-              ? "No movements match these filters"
-              : "No movements recorded yet"
+              ? "Aucun mouvement ne correspond à ces filtres"
+              : "Aucun mouvement enregistré pour le moment"
           }}
         </strong>
         <span>
           {{
             hasFilters()
-              ? "Reset the filters to see the full ledger."
-              : "Open a stock line in a store and record your first movement."
+              ? "Réinitialisez les filtres pour voir le registre complet."
+              : "Ouvrez une ligne de stock dans un magasin et enregistrez votre premier mouvement."
           }}
         </span>
         @if (hasFilters()) {
@@ -172,7 +183,7 @@
             type="button"
             (click)="clearFilters()"
           >
-            Reset filters
+            Réinitialiser les filtres
           </button>
         } @else if (workspace.stocks().length > 0) {
           <button
@@ -181,7 +192,7 @@
             type="button"
             (click)="openRecordDialog()"
           >
-            Record movement
+            Enregistrer un mouvement
           </button>
         }
       </div>

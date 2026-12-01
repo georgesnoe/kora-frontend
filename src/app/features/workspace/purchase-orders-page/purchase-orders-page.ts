@@ -69,7 +69,7 @@ export class PurchaseOrdersPage {
 
     return this.workspace.variants().map((variant) => ({
       id: variant.id,
-      label: `${productNames.get(variant.productId) ?? "Product"} · ${variant.name}`,
+      label: `${productNames.get(variant.productId) ?? "Produit"} · ${variant.name}`,
       sku: variant.sku,
       unit: variant.unit,
     }));
@@ -188,14 +188,14 @@ export class PurchaseOrdersPage {
   supplierName(supplierId: string): string {
     return (
       this.suppliers.suppliers().find((supplier) => supplier.id === supplierId)
-        ?.name ?? "Unknown supplier"
+        ?.name ?? "Fournisseur inconnu"
     );
   }
 
   storeName(storeId: string): string {
     const store = this.workspace.stores().find((item) => item.id === storeId);
     if (!store) {
-      return "Unknown store";
+      return "Magasin inconnu";
     }
     return store.name || store.location;
   }
@@ -247,8 +247,8 @@ export class PurchaseOrdersPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          order ? "Purchase order updated." : "Purchase order created.",
-          "Dismiss",
+          order ? "Bon de commande mis à jour." : "Bon de commande créé.",
+          "Fermer",
           { duration: 3000 },
         );
         void this.workspace.refresh();
@@ -269,7 +269,7 @@ export class PurchaseOrdersPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Goods received and stock updated.", "Dismiss", {
+        this.snackBar.open("Marchandises réceptionnées et stock mis à jour.", "Fermer", {
           duration: 3000,
         });
       }
@@ -282,7 +282,7 @@ export class PurchaseOrdersPage {
   ): Promise<void> {
     if (action === "cancel") {
       const confirmed = window.confirm(
-        `Cancel purchase order ${order.reference}? This cannot be undone.`,
+        `Annuler le bon de commande ${order.reference} ? Cette action est irréversible.`,
       );
       if (!confirmed) {
         return;
@@ -293,15 +293,15 @@ export class PurchaseOrdersPage {
       await this.orders.action(order.id, action);
       this.snackBar.open(
         action === "send"
-          ? `Purchase order ${order.reference} sent.`
-          : `Purchase order ${order.reference} cancelled.`,
-        "Dismiss",
+          ? `Bon de commande ${order.reference} envoyé.`
+          : `Bon de commande ${order.reference} annulé.`,
+        "Fermer",
         { duration: 3000 },
       );
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not update this purchase order.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de mettre à jour ce bon de commande.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }

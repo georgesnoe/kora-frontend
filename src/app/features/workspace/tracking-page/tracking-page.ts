@@ -48,9 +48,9 @@ export class VariantTrackingPage {
     readonly label: string;
     readonly icon: string;
   }[] = [
-    { id: "batches", label: "Batches", icon: "inventory_2" },
-    { id: "serials", label: "Serial numbers", icon: "numbers" },
-    { id: "packagings", label: "Packagings", icon: "deployed_code" },
+    { id: "batches", label: "Lots", icon: "inventory_2" },
+    { id: "serials", label: "Numéros de série", icon: "numbers" },
+    { id: "packagings", label: "Conditionnements", icon: "deployed_code" },
   ];
 
   readonly statusMeta = statusMeta;
@@ -152,8 +152,8 @@ export class VariantTrackingPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          batch ? "Batch updated." : "Batch added.",
-          "Dismiss",
+          batch ? "Lot mis à jour." : "Lot ajouté.",
+          "Fermer",
           {
             duration: 3000,
           },
@@ -176,8 +176,8 @@ export class VariantTrackingPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          serial ? "Serial number updated." : "Serial number added.",
-          "Dismiss",
+          serial ? "Numéro de série mis à jour." : "Numéro de série ajouté.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -198,8 +198,8 @@ export class VariantTrackingPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          packaging ? "Packaging updated." : "Packaging added.",
-          "Dismiss",
+          packaging ? "Conditionnement mis à jour." : "Conditionnement ajouté.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -209,11 +209,11 @@ export class VariantTrackingPage {
   async deleteBatch(batch: Batch): Promise<void> {
     try {
       await this.tracking.deleteBatch(batch.id);
-      this.snackBar.open("Batch deleted.", "Dismiss", { duration: 3000 });
+      this.snackBar.open("Lot supprimé.", "Fermer", { duration: 3000 });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not delete this batch.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de supprimer ce lot.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }
@@ -222,13 +222,13 @@ export class VariantTrackingPage {
   async deleteSerial(serial: SerialNumber): Promise<void> {
     try {
       await this.tracking.deleteSerial(serial.id);
-      this.snackBar.open("Serial number deleted.", "Dismiss", {
+      this.snackBar.open("Numéro de série supprimé.", "Fermer", {
         duration: 3000,
       });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not delete this serial number.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de supprimer ce numéro de série.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }
@@ -237,11 +237,11 @@ export class VariantTrackingPage {
   async deletePackaging(packaging: Packaging): Promise<void> {
     try {
       await this.tracking.deletePackaging(packaging.id);
-      this.snackBar.open("Packaging deleted.", "Dismiss", { duration: 3000 });
+      this.snackBar.open("Conditionnement supprimé.", "Fermer", { duration: 3000 });
     } catch (error) {
       this.snackBar.open(
-        toApiFailure(error, "We could not delete this packaging.").message,
-        "Dismiss",
+        toApiFailure(error, "Impossible de supprimer ce conditionnement.").message,
+        "Fermer",
         { duration: 5000 },
       );
     }

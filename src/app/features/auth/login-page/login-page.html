@@ -1,9 +1,9 @@
 <app-auth-layout>
   <header class="auth-head">
-    <p class="eyebrow">Welcome back</p>
-    <h2>Sign in to Kora</h2>
+    <p class="eyebrow">Bon retour</p>
+    <h2>Connectez-vous à Kora</h2>
     <p class="auth-head__sub">
-      Use the email address you verified when your account was created.
+      Utilisez l'adresse e-mail vérifiée lors de la création de votre compte.
     </p>
   </header>
 
@@ -27,7 +27,7 @@
             routerLink="/verify"
             [queryParams]="{ identifier: model().email }"
           >
-            Verify your email
+            Vérifiez votre e-mail
           </a>
         }
       </span>
@@ -40,7 +40,7 @@
       class="kora-field"
       subscriptSizing="dynamic"
     >
-      <mat-label>Email address</mat-label>
+      <mat-label>Adresse e-mail</mat-label>
       <mat-icon matPrefix fontSet="material-symbols-outlined">
         alternate_email
       </mat-icon>
@@ -71,7 +71,7 @@
       class="kora-field"
       subscriptSizing="dynamic"
     >
-      <mat-label>Password</mat-label>
+      <mat-label>Mot de passe</mat-label>
       <mat-icon matPrefix fontSet="material-symbols-outlined">lock</mat-icon>
       <input
         id="login-password"
@@ -79,7 +79,7 @@
         [type]="showPassword() ? 'text' : 'password'"
         [formField]="loginForm.password"
         autocomplete="current-password"
-        placeholder="Your password"
+        placeholder="Votre mot de passe"
         [attr.aria-invalid]="passwordError() ? 'true' : null"
         [attr.aria-describedby]="
           passwordError() ? 'login-password-error' : null
@@ -91,7 +91,11 @@
         type="button"
         class="kora-icon-button password-toggle"
         (click)="togglePassword()"
-        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        [attr.aria-label]="
+          showPassword()
+            ? 'Masquer le mot de passe'
+            : 'Afficher le mot de passe'
+        "
         [attr.aria-pressed]="showPassword()"
       >
         <mat-icon fontSet="material-symbols-outlined">
@@ -115,24 +119,25 @@
     >
       @if (loading()) {
         <span class="spinner" aria-hidden="true"></span>
-        <span aria-live="polite">Signing in…</span>
+        <span aria-live="polite">Connexion…</span>
       } @else {
-        <span>Sign in</span>
+        <span>Se connecter</span>
       }
     </button>
   </form>
 
   <div class="auth-foot">
     <p class="auth-switch">
-      New to Kora?
-      <a class="text-link" routerLink="/sign-up">Create an account</a>
+      Vous découvrez Kora ?
+      <a class="text-link" routerLink="/sign-up">Créer un compte</a>
     </p>
 
     <p class="auth-foot__secure">
       <span class="material-symbols-outlined" aria-hidden="true">
         encrypted
       </span>
-      Your password is encrypted in transit and never stored in this browser.
+      Votre mot de passe est chiffré lors de la transmission et n'est jamais
+      stocké dans ce navigateur.
     </p>
   </div>
 </app-auth-layout>

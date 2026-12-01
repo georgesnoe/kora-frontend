@@ -53,33 +53,38 @@ export class SignUpPage {
   });
 
   readonly signUpForm = form(this.model, (path) => {
-    required(path.name, { message: "Enter your full name." });
+    required(path.name, { message: "Saisissez votre nom complet." });
     minLength(path.name, 2, {
-      message: "Your name must be at least 2 characters.",
+      message: "Votre nom doit comporter au moins 2 caractères.",
     });
     maxLength(path.name, 100, {
-      message: "Your name must be 100 characters or fewer.",
+      message: "Votre nom ne doit pas dépasser 100 caractères.",
     });
 
-    required(path.email, { message: "Enter your email address." });
-    email(path.email, { message: "Enter a valid email address." });
+    required(path.email, { message: "Saisissez votre adresse e-mail." });
+    email(path.email, { message: "Saisissez une adresse e-mail valide." });
 
-    required(path.password, { message: "Choose a password." });
+    required(path.password, { message: "Choisissez un mot de passe." });
     minLength(path.password, 8, {
-      message: "Use at least 8 characters.",
+      message: "Utilisez au moins 8 caractères.",
     });
     maxLength(path.password, 72, {
-      message: "Use 72 characters or fewer.",
+      message: "Utilisez 72 caractères au maximum.",
     });
     pattern(path.password, /^(?=.*[A-Za-z])(?=.*\d).*$/, {
-      message: "Include at least one letter and one number.",
+      message: "Incluez au moins une lettre et un chiffre.",
     });
 
-    required(path.confirmPassword, { message: "Re-enter your password." });
+    required(path.confirmPassword, {
+      message: "Confirmez votre mot de passe.",
+    });
     validate(path.confirmPassword, ({ value, valueOf }) =>
       value() === valueOf(path.password)
         ? null
-        : { kind: "passwordMismatch", message: "Passwords do not match." },
+        : {
+            kind: "passwordMismatch",
+            message: "Les mots de passe ne correspondent pas.",
+          },
     );
   });
 
@@ -141,7 +146,7 @@ export class SignUpPage {
     } catch (error) {
       const failure = toApiFailure(
         error,
-        "We could not create your account right now. Please try again.",
+        "Nous n'avons pas pu créer votre compte pour le moment. Veuillez réessayer.",
       );
 
       const firstFieldError = Object.values(failure.fieldErrors)[0];
@@ -149,7 +154,7 @@ export class SignUpPage {
       this.accountExists.set(failure.status === 409);
       this.error.set(
         failure.status === 409
-          ? "An account with this email already exists. Sign in instead."
+          ? "Un compte associé à cette adresse e-mail existe déjà. Connectez-vous plutôt."
           : (firstFieldError ?? failure.message),
       );
     } finally {
@@ -159,7 +164,7 @@ export class SignUpPage {
 
   private fieldError(state: FieldState<string, string>): string | null {
     return state.touched() && state.invalid()
-      ? (state.errors()[0]?.message ?? "Check this field and try again.")
+      ? (state.errors()[0]?.message ?? "Vérifiez ce champ et réessayez.")
       : null;
   }
 }

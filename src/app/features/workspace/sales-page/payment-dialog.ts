@@ -29,16 +29,16 @@ export interface PaymentDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>Record payment</h2>
+          <h2>Enregistrer un paiement</h2>
           <p>
-            {{ data.sale.reference }} · Amount due
+            {{ data.sale.reference }} · Montant à régler
             {{ money(data.sale.amountDue, currency()) }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -58,7 +58,7 @@ export interface PaymentDialogData {
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="payment-dlg-amount">
-          <span class="kora-label__text">Amount *</span>
+          <span class="kora-label__text">Montant *</span>
           <input
             id="payment-dlg-amount"
             class="kora-input"
@@ -81,7 +81,7 @@ export interface PaymentDialogData {
         </label>
 
         <label class="kora-label" for="payment-dlg-method">
-          <span class="kora-label__text">Method *</span>
+          <span class="kora-label__text">Méthode *</span>
           <select
             id="payment-dlg-method"
             class="kora-select"
@@ -95,7 +95,7 @@ export interface PaymentDialogData {
         </label>
 
         <label class="kora-label" for="payment-dlg-paid-at">
-          <span class="kora-label__text">Paid at</span>
+          <span class="kora-label__text">Payé le</span>
           <input
             id="payment-dlg-paid-at"
             class="kora-input"
@@ -106,14 +106,14 @@ export interface PaymentDialogData {
         </label>
 
         <label class="kora-label" for="payment-dlg-reference">
-          <span class="kora-label__text">Reference</span>
+          <span class="kora-label__text">Référence</span>
           <input
             id="payment-dlg-reference"
             class="kora-input"
             type="text"
             [value]="reference()"
             (input)="onReferenceInput($event)"
-            placeholder="Receipt or transaction number"
+            placeholder="Numéro de reçu ou de transaction"
             maxlength="255"
           />
         </label>
@@ -125,7 +125,7 @@ export interface PaymentDialogData {
             class="kora-textarea"
             [value]="notes()"
             (input)="onNotesInput($event)"
-            placeholder="Optional notes"
+            placeholder="Notes (facultatif)"
             rows="3"
           ></textarea>
         </label>
@@ -138,7 +138,7 @@ export interface PaymentDialogData {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -147,7 +147,7 @@ export interface PaymentDialogData {
             [disabled]="saving()"
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
-            <span>{{ saving() ? "Saving…" : "Record payment" }}</span>
+            <span>{{ saving() ? "Enregistrement…" : "Enregistrer un paiement" }}</span>
           </button>
         </div>
       </form>
@@ -188,10 +188,10 @@ export class PaymentDialog {
     const raw = this.amountText().trim();
     const amount = Number(raw);
     if (raw === "" || Number.isNaN(amount) || amount <= 0) {
-      return "Enter an amount greater than zero.";
+      return "Saisissez un montant supérieur à zéro.";
     }
     if (amount > this.data.sale.amountDue) {
-      return `The amount cannot exceed ${formatMoney(this.data.sale.amountDue, this.currency())}.`;
+      return `Le montant ne peut pas dépasser ${formatMoney(this.data.sale.amountDue, this.currency())}.`;
     }
     return null;
   });
@@ -255,7 +255,7 @@ export class PaymentDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not record this payment.").message,
+        toApiFailure(error, "Impossible d'enregistrer ce paiement.").message,
       );
     } finally {
       this.saving.set(false);

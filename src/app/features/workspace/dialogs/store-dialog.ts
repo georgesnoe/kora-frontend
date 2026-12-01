@@ -22,55 +22,59 @@ export interface StoreDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit store" : "Add store" }}</h2>
+          <h2>{{ isEdit ? "Modifier le magasin" : "Ajouter un magasin" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update the display name or physical location."
-                : "Add a warehouse, boutique, or stockroom to this enterprise."
+                ? "Modifiez le nom affiché ou l'emplacement physique."
+                : "Ajoutez un entrepôt, une boutique ou une réserve à cette entreprise."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >close</span
+          >
         </button>
       </div>
 
       @if (error(); as errorText) {
         <div class="status-banner status-banner--error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ errorText }}</span>
         </div>
       }
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="store-dlg-name">
-          <span class="kora-label__text">Store name (optional)</span>
+          <span class="kora-label__text">Nom du magasin (facultatif)</span>
           <input
             id="store-dlg-name"
             class="kora-input"
             type="text"
             [value]="name()"
             (input)="onNameInput($event)"
-            placeholder="Central Warehouse"
+            placeholder="Entrepôt central"
             maxlength="255"
           />
         </label>
 
         <label class="kora-label" for="store-dlg-location">
-          <span class="kora-label__text">Location *</span>
+          <span class="kora-label__text">Emplacement *</span>
           <input
             id="store-dlg-location"
             class="kora-input"
             type="text"
             [value]="location()"
             (input)="onLocationInput($event)"
-            placeholder="Accra, Industrial Zone"
+            placeholder="Accra, zone industrielle"
             maxlength="255"
             [attr.aria-invalid]="locationError() ? 'true' : null"
             [attr.aria-describedby]="
@@ -95,7 +99,7 @@ export interface StoreDialogData {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -105,7 +109,11 @@ export interface StoreDialogData {
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
-              saving() ? "Saving…" : isEdit ? "Save store" : "Create store"
+              saving()
+                ? "Enregistrement…"
+                : isEdit
+                  ? "Enregistrer le magasin"
+                  : "Créer le magasin"
             }}</span>
           </button>
         </div>
@@ -132,7 +140,7 @@ export class StoreDialog {
       return this.fieldErrors()["location"];
     }
     if (this.submitted() && this.location().trim().length === 0) {
-      return "Enter a store location.";
+      return "Saisissez l'emplacement du magasin.";
     }
     return null;
   });
@@ -178,7 +186,10 @@ export class StoreDialog {
       }
       this.dialogRef.close(true);
     } catch (error) {
-      const failure = toApiFailure(error, "We could not save this store.");
+      const failure = toApiFailure(
+        error,
+        "Nous n'avons pas pu enregistrer ce magasin.",
+      );
       this.error.set(failure.message);
       this.fieldErrors.set(failure.fieldErrors);
     } finally {

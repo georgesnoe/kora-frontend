@@ -75,12 +75,12 @@ export interface ProductDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit product" : "Add product" }}</h2>
+          <h2>{{ isEdit ? "Modifier le produit" : "Ajouter un produit" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update the product name or category."
-                : "Create a catalogue product and optionally its first sellable variant."
+                ? "Modifiez le nom ou la catégorie du produit."
+                : "Créez un produit du catalogue et, si vous le souhaitez, sa première variante vendable."
             }}
           </p>
         </div>
@@ -88,52 +88,64 @@ export interface ProductDialogData {
           matButton="outlined"
           type="button"
           class="kora-secondary kora-secondary--inline kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >close</span
+          >
         </button>
       </div>
 
       @if (error(); as errorText) {
         <div class="status-banner status-banner--error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ errorText }}</span>
         </div>
       }
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <div class="kora-label">
-          <mat-form-field appearance="outline" class="kora-field" subscriptSizing="dynamic">
-            <mat-label>Product name</mat-label>
-          <input
-            id="prod-dlg-name"
-            matInput
-            type="text"
-            [value]="name()"
-            (input)="onNameInput($event)"
-            placeholder="Single-origin coffee"
-            maxlength="255"
-            [attr.aria-invalid]="nameError() ? 'true' : null"
-            [attr.aria-describedby]="nameError() ? 'prod-dlg-name-err' : null"
-          />
-          @if (nameError(); as message) {
-            <mat-error id="prod-dlg-name-err">{{ message }}</mat-error>
-          }
+          <mat-form-field
+            appearance="outline"
+            class="kora-field"
+            subscriptSizing="dynamic"
+          >
+            <mat-label>Nom du produit</mat-label>
+            <input
+              id="prod-dlg-name"
+              matInput
+              type="text"
+              [value]="name()"
+              (input)="onNameInput($event)"
+              placeholder="Café d'origine unique"
+              maxlength="255"
+              [attr.aria-invalid]="nameError() ? 'true' : null"
+              [attr.aria-describedby]="nameError() ? 'prod-dlg-name-err' : null"
+            />
+            @if (nameError(); as message) {
+              <mat-error id="prod-dlg-name-err">{{ message }}</mat-error>
+            }
           </mat-form-field>
         </div>
 
         <div class="kora-label">
           <div class="inline-cat">
-            <mat-form-field appearance="outline" class="kora-field" subscriptSizing="dynamic">
-              <mat-label>Category</mat-label>
+            <mat-form-field
+              appearance="outline"
+              class="kora-field"
+              subscriptSizing="dynamic"
+            >
+              <mat-label>Catégorie</mat-label>
               <mat-select
                 id="prod-dlg-category"
                 [value]="categoryId()"
                 (selectionChange)="onCategoryChange($event.value)"
                 [attr.aria-invalid]="categoryError() ? 'true' : null"
               >
-                <mat-option value="">Select a category</mat-option>
+                <mat-option value="">Sélectionnez une catégorie</mat-option>
                 @for (cat of workspace.categories(); track cat.id) {
                   <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
                 }
@@ -151,21 +163,25 @@ export interface ProductDialogData {
               <span class="material-symbols-outlined" aria-hidden="true">{{
                 addingCategory() ? "close" : "add"
               }}</span>
-              <span>{{ addingCategory() ? "Cancel" : "New" }}</span>
+              <span>{{ addingCategory() ? "Annuler" : "Nouvelle" }}</span>
             </button>
           </div>
 
           @if (addingCategory()) {
             <div class="quick-cat">
-              <mat-form-field appearance="outline" class="kora-field" subscriptSizing="dynamic">
-                <mat-label>New category name</mat-label>
-              <input
-                matInput
-                type="text"
-                [value]="newCategoryName()"
-                (input)="onNewCategoryInput($event)"
-                maxlength="255"
-              />
+              <mat-form-field
+                appearance="outline"
+                class="kora-field"
+                subscriptSizing="dynamic"
+              >
+                <mat-label>Nom de la nouvelle catégorie</mat-label>
+                <input
+                  matInput
+                  type="text"
+                  [value]="newCategoryName()"
+                  (input)="onNewCategoryInput($event)"
+                  maxlength="255"
+                />
               </mat-form-field>
               <button
                 matButton="outlined"
@@ -174,11 +190,10 @@ export interface ProductDialogData {
                 (click)="createQuickCategory()"
                 [disabled]="creatingCategory()"
               >
-                {{ creatingCategory() ? "Adding…" : "Add" }}
+                {{ creatingCategory() ? "Ajout…" : "Ajouter" }}
               </button>
             </div>
           }
-
         </div>
 
         @if (!isEdit) {
@@ -187,61 +202,75 @@ export interface ProductDialogData {
               [checked]="includeFirstVariant()"
               (change)="toggleFirstVariant($event.checked)"
             >
-              Create first variant right away
+              Créer la première variante immédiatement
             </mat-checkbox>
 
             @if (includeFirstVariant()) {
               <div class="kora-label">
-                <mat-form-field appearance="outline" class="kora-field" subscriptSizing="dynamic">
-                  <mat-label>Variant name</mat-label>
-                <input
-                  id="prod-dlg-var-name"
-                  matInput
-                  type="text"
-                  [value]="variantName()"
-                  (input)="onVariantNameInput($event)"
-                  placeholder="1 kg Whole Bean Bag"
-                  maxlength="255"
-                />
-                @if (variantNameError(); as message) {
-                  <mat-error>{{ message }}</mat-error>
-                }
+                <mat-form-field
+                  appearance="outline"
+                  class="kora-field"
+                  subscriptSizing="dynamic"
+                >
+                  <mat-label>Nom de la variante</mat-label>
+                  <input
+                    id="prod-dlg-var-name"
+                    matInput
+                    type="text"
+                    [value]="variantName()"
+                    (input)="onVariantNameInput($event)"
+                    placeholder="Sachet de grains entiers 1 kg"
+                    maxlength="255"
+                  />
+                  @if (variantNameError(); as message) {
+                    <mat-error>{{ message }}</mat-error>
+                  }
                 </mat-form-field>
               </div>
 
               <div class="kora-dialog__row-2">
                 <div class="kora-label">
-                  <mat-form-field appearance="outline" class="kora-field" subscriptSizing="dynamic">
-                    <mat-label>Unit</mat-label>
-                  <mat-select
-                    id="prod-dlg-var-unit"
-                    [value]="variantUnit()"
-                    (selectionChange)="onVariantUnitChange($event.value)"
+                  <mat-form-field
+                    appearance="outline"
+                    class="kora-field"
+                    subscriptSizing="dynamic"
                   >
-                    @for (unit of units; track unit) {
-                      <mat-option [value]="unit">
-                        {{ unitMeta[unit].label }} ({{ unitMeta[unit].short }})
-                      </mat-option>
-                    }
-                  </mat-select>
+                    <mat-label>Unité</mat-label>
+                    <mat-select
+                      id="prod-dlg-var-unit"
+                      [value]="variantUnit()"
+                      (selectionChange)="onVariantUnitChange($event.value)"
+                    >
+                      @for (unit of units; track unit) {
+                        <mat-option [value]="unit">
+                          {{ unitMeta[unit].label }} ({{
+                            unitMeta[unit].short
+                          }})
+                        </mat-option>
+                      }
+                    </mat-select>
                   </mat-form-field>
                 </div>
 
                 <div class="kora-label">
-                  <mat-form-field appearance="outline" class="kora-field" subscriptSizing="dynamic">
+                  <mat-form-field
+                    appearance="outline"
+                    class="kora-field"
+                    subscriptSizing="dynamic"
+                  >
                     <mat-label>SKU</mat-label>
-                  <input
-                    id="prod-dlg-var-sku"
-                    matInput
-                    type="text"
-                    [value]="variantSku()"
-                    (input)="onVariantSkuInput($event)"
-                    placeholder="COF-1KG-001"
-                    maxlength="255"
-                  />
-                  @if (variantSkuError(); as message) {
-                    <mat-error>{{ message }}</mat-error>
-                  }
+                    <input
+                      id="prod-dlg-var-sku"
+                      matInput
+                      type="text"
+                      [value]="variantSku()"
+                      (input)="onVariantSkuInput($event)"
+                      placeholder="COF-1KG-001"
+                      maxlength="255"
+                    />
+                    @if (variantSkuError(); as message) {
+                      <mat-error>{{ message }}</mat-error>
+                    }
                   </mat-form-field>
                 </div>
               </div>
@@ -257,7 +286,7 @@ export interface ProductDialogData {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -268,10 +297,10 @@ export interface ProductDialogData {
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
               saving()
-                ? "Saving…"
+                ? "Enregistrement…"
                 : isEdit
-                  ? "Save product"
-                  : "Create product"
+                  ? "Enregistrer le produit"
+                  : "Créer le produit"
             }}</span>
           </button>
         </div>
@@ -291,9 +320,7 @@ export class ProductDialog {
 
   readonly name = signal(this.data.product?.name ?? "");
   readonly categoryId = signal(
-    this.data.product?.categoryId ??
-      this.workspace.categories()[0]?.id ??
-      "",
+    this.data.product?.categoryId ?? this.workspace.categories()[0]?.id ?? "",
   );
   readonly addingCategory = signal(false);
   readonly newCategoryName = signal("");
@@ -314,7 +341,7 @@ export class ProductDialog {
       return this.fieldErrors()["name"];
     }
     if (this.submitted() && this.name().trim().length === 0) {
-      return "Enter a product name.";
+      return "Saisissez un nom de produit.";
     }
     return null;
   });
@@ -324,7 +351,7 @@ export class ProductDialog {
       return this.fieldErrors()["categoryId"];
     }
     if (this.submitted() && !this.categoryId()) {
-      return "Choose a category.";
+      return "Choisissez une catégorie.";
     }
     return null;
   });
@@ -336,7 +363,7 @@ export class ProductDialog {
       this.includeFirstVariant() &&
       this.variantName().trim().length === 0
     ) {
-      return "Enter a variant name.";
+      return "Saisissez un nom de variante.";
     }
     return null;
   });
@@ -348,7 +375,7 @@ export class ProductDialog {
       this.includeFirstVariant() &&
       this.variantSku().trim().length === 0
     ) {
-      return "Enter a unique SKU.";
+      return "Saisissez un SKU unique.";
     }
     return null;
   });
@@ -385,7 +412,8 @@ export class ProductDialog {
       this.newCategoryName.set("");
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not create this category.").message,
+        toApiFailure(error, "Nous n’avons pas pu créer cette catégorie.")
+          .message,
       );
     } finally {
       this.creatingCategory.set(false);
@@ -455,7 +483,10 @@ export class ProductDialog {
       }
       this.dialogRef.close(true);
     } catch (error) {
-      const failure = toApiFailure(error, "We could not save this product.");
+      const failure = toApiFailure(
+        error,
+        "Nous n’avons pas pu enregistrer ce produit.",
+      );
       this.error.set(failure.message);
       this.fieldErrors.set(failure.fieldErrors);
     } finally {

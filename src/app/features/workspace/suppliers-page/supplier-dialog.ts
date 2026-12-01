@@ -44,19 +44,19 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit supplier" : "Add supplier" }}</h2>
+          <h2>{{ isEdit ? "Modifier le fournisseur" : "Ajouter un fournisseur" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update this vendor's contact details."
-                : "Add a vendor to the supplier directory for this enterprise."
+                ? "Mettez à jour les coordonnées de ce fournisseur."
+                : "Ajoutez un fournisseur au répertoire de cette entreprise."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -76,14 +76,14 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="supplier-dlg-name">
-          <span class="kora-label__text">Name *</span>
+          <span class="kora-label__text">Nom *</span>
           <input
             id="supplier-dlg-name"
             class="kora-input"
             type="text"
             [value]="name()"
             (input)="onNameInput($event)"
-            placeholder="Kora Supplies Ltd."
+            placeholder="Fournitures Kora SARL"
             maxlength="255"
             [attr.aria-invalid]="nameError() ? 'true' : null"
             [attr.aria-describedby]="
@@ -115,7 +115,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           </label>
 
           <label class="kora-label" for="supplier-dlg-contact">
-            <span class="kora-label__text">Contact name</span>
+            <span class="kora-label__text">Nom du contact</span>
             <input
               id="supplier-dlg-contact"
               class="kora-input"
@@ -130,14 +130,14 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="supplier-dlg-email">
-            <span class="kora-label__text">Email (optional)</span>
+            <span class="kora-label__text">E-mail (facultatif)</span>
             <input
               id="supplier-dlg-email"
               class="kora-input"
               type="email"
               [value]="email()"
               (input)="onEmailInput($event)"
-              placeholder="orders@example.com"
+              placeholder="commandes@exemple.com"
               maxlength="255"
               [attr.aria-invalid]="emailError() ? 'true' : null"
               [attr.aria-describedby]="
@@ -159,7 +159,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           </label>
 
           <label class="kora-label" for="supplier-dlg-phone">
-            <span class="kora-label__text">Phone</span>
+            <span class="kora-label__text">Téléphone</span>
             <input
               id="supplier-dlg-phone"
               class="kora-input"
@@ -174,7 +174,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="supplier-dlg-tax">
-            <span class="kora-label__text">Tax ID</span>
+            <span class="kora-label__text">Numéro fiscal</span>
             <input
               id="supplier-dlg-tax"
               class="kora-input"
@@ -186,7 +186,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           </label>
 
           <label class="kora-label" for="supplier-dlg-address">
-            <span class="kora-label__text">Address</span>
+            <span class="kora-label__text">Adresse</span>
             <input
               id="supplier-dlg-address"
               class="kora-input"
@@ -205,7 +205,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             [checked]="isActive()"
             (change)="onActiveChange($event)"
           />
-          <span>Active supplier</span>
+          <span>Fournisseur actif</span>
         </label>
 
         <div class="kora-dialog__actions">
@@ -216,7 +216,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -227,10 +227,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
               saving()
-                ? "Saving…"
+                ? "Enregistrement…"
                 : isEdit
-                  ? "Save supplier"
-                  : "Create supplier"
+                  ? "Enregistrer le fournisseur"
+                  : "Créer le fournisseur"
             }}</span>
           </button>
         </div>
@@ -266,7 +266,7 @@ export class SupplierDialog {
       return apiError;
     }
     if (this.submitted() && this.name().trim().length === 0) {
-      return "Enter a supplier name.";
+      return "Saisissez le nom du fournisseur.";
     }
     return null;
   });
@@ -281,7 +281,7 @@ export class SupplierDialog {
     }
     const value = this.email().trim();
     if (value && !EMAIL_PATTERN.test(value)) {
-      return "Enter a valid email address.";
+      return "Saisissez une adresse e-mail valide.";
     }
     return null;
   });
@@ -357,7 +357,7 @@ export class SupplierDialog {
       }
       this.dialogRef.close(true);
     } catch (error) {
-      const failure = toApiFailure(error, "We could not save this supplier.");
+      const failure = toApiFailure(error, "Impossible d'enregistrer ce fournisseur.");
       this.error.set(failure.message);
       this.fieldErrors.set(failure.fieldErrors);
     } finally {

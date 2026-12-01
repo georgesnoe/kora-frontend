@@ -71,11 +71,13 @@ export class MovementDialog {
   );
 
   readonly storeError = computed(() =>
-    this.submitted() && !this.storeId() ? "Choose a store." : null,
+    this.submitted() && !this.storeId() ? "Choisissez un magasin." : null,
   );
 
   readonly stockError = computed(() =>
-    this.submitted() && !this.stockId() ? "Choose a stocked variant." : null,
+    this.submitted() && !this.stockId()
+      ? "Choisissez une variante en stock."
+      : null,
   );
 
   readonly quantityError = computed(() => {
@@ -84,11 +86,11 @@ export class MovementDialog {
     }
     const qty = Number(this.quantityText());
     if (this.quantityText().trim() === "" || Number.isNaN(qty) || qty < 0.001) {
-      return "Enter a quantity of at least 0.001.";
+      return "Saisissez une quantité d’au moins 0,001.";
     }
     const stock = this.selectedStock();
     if (this.direction() === "OUT" && stock && qty > stock.quantity) {
-      return `Available stock is ${formatQuantity(stock.quantity, stock.unit)}.`;
+      return `Le stock disponible est de ${formatQuantity(stock.quantity, stock.unit)}.`;
     }
     return null;
   });
@@ -96,9 +98,9 @@ export class MovementDialog {
   readonly availableHint = computed(() => {
     const stock = this.selectedStock();
     if (!stock) {
-      return "Select a store and stock line to see current quantity on hand.";
+      return "Sélectionnez un magasin et une ligne de stock pour voir la quantité disponible.";
     }
-    return `Current on hand: ${formatQuantity(stock.quantity, stock.unit)} (${stock.sku})`;
+    return `Stock disponible : ${formatQuantity(stock.quantity, stock.unit)} (${stock.sku})`;
   });
 
   setDirection(next: MovementDirection): void {
@@ -170,7 +172,8 @@ export class MovementDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.formError.set(
-        toApiFailure(error, "We could not record this movement.").message,
+        toApiFailure(error, "Nous n’avons pas pu enregistrer ce mouvement.")
+          .message,
       );
     } finally {
       this.saving.set(false);

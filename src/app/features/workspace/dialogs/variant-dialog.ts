@@ -29,36 +29,42 @@ export interface VariantDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit variant" : "Add variant" }}</h2>
+          <h2>
+            {{ isEdit ? "Modifier la variante" : "Ajouter une variante" }}
+          </h2>
           <p>{{ data.product.name }} · {{ data.product.categoryName }}</p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >close</span
+          >
         </button>
       </div>
 
       @if (error(); as errorText) {
         <div class="status-banner status-banner--error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           <span>{{ errorText }}</span>
         </div>
       }
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="var-dlg-name">
-          <span class="kora-label__text">Variant name *</span>
+          <span class="kora-label__text">Nom de la variante *</span>
           <input
             id="var-dlg-name"
             class="kora-input"
             type="text"
             [value]="name()"
             (input)="onNameInput($event)"
-            placeholder="750 ml Glass Bottle"
+            placeholder="Bouteille en verre 750 ml"
             maxlength="255"
             [attr.aria-invalid]="nameError() ? 'true' : null"
           />
@@ -74,7 +80,7 @@ export interface VariantDialogData {
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="var-dlg-unit">
-            <span class="kora-label__text">Unit *</span>
+            <span class="kora-label__text">Unité *</span>
             <select
               id="var-dlg-unit"
               class="kora-select"
@@ -120,7 +126,7 @@ export interface VariantDialogData {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -131,10 +137,10 @@ export interface VariantDialogData {
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
               saving()
-                ? "Saving…"
+                ? "Enregistrement…"
                 : isEdit
-                  ? "Save variant"
-                  : "Create variant"
+                  ? "Enregistrer la variante"
+                  : "Créer la variante"
             }}</span>
           </button>
         </div>
@@ -165,7 +171,7 @@ export class VariantDialog {
       return this.fieldErrors()["name"];
     }
     if (this.submitted() && this.name().trim().length === 0) {
-      return "Enter a variant name.";
+      return "Saisissez un nom de variante.";
     }
     return null;
   });
@@ -175,7 +181,7 @@ export class VariantDialog {
       return this.fieldErrors()["sku"];
     }
     if (this.submitted() && this.sku().trim().length === 0) {
-      return "Enter a SKU.";
+      return "Saisissez un SKU.";
     }
     return null;
   });
@@ -234,7 +240,10 @@ export class VariantDialog {
       }
       this.dialogRef.close(true);
     } catch (error) {
-      const failure = toApiFailure(error, "We could not save this variant.");
+      const failure = toApiFailure(
+        error,
+        "Nous n’avons pas pu enregistrer cette variante.",
+      );
       this.error.set(failure.message);
       this.fieldErrors.set(failure.fieldErrors);
     } finally {

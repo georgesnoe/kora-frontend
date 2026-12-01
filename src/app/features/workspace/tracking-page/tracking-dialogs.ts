@@ -43,13 +43,13 @@ export interface PackagingDialogData extends TrackingDialogData {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit batch" : "Add batch" }}</h2>
-          <p>Track a batch of this variant.</p>
+          <h2>{{ isEdit ? "Modifier le lot" : "Ajouter un lot" }}</h2>
+          <p>Suivez un lot de cette variante.</p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -69,14 +69,14 @@ export interface PackagingDialogData extends TrackingDialogData {
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="batch-dlg-number">
-          <span class="kora-label__text">Batch number *</span>
+          <span class="kora-label__text">Numéro de lot *</span>
           <input
             id="batch-dlg-number"
             class="kora-input"
             type="text"
             [value]="number()"
             (input)="onNumberInput($event)"
-            placeholder="BATCH-2026-001"
+            placeholder="LOT-2026-001"
             maxlength="255"
             [attr.aria-invalid]="numberError() ? 'true' : null"
           />
@@ -92,7 +92,7 @@ export interface PackagingDialogData extends TrackingDialogData {
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="batch-dlg-manufactured">
-            <span class="kora-label__text">Manufacturing date</span>
+            <span class="kora-label__text">Date de fabrication</span>
             <input
               id="batch-dlg-manufactured"
               class="kora-input"
@@ -103,7 +103,7 @@ export interface PackagingDialogData extends TrackingDialogData {
           </label>
 
           <label class="kora-label" for="batch-dlg-expiry">
-            <span class="kora-label__text">Expiry date</span>
+            <span class="kora-label__text">Date d'expiration</span>
             <input
               id="batch-dlg-expiry"
               class="kora-input"
@@ -116,7 +116,7 @@ export interface PackagingDialogData extends TrackingDialogData {
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="batch-dlg-quantity">
-            <span class="kora-label__text">Quantity</span>
+            <span class="kora-label__text">Quantité</span>
             <input
               id="batch-dlg-quantity"
               class="kora-input"
@@ -140,7 +140,7 @@ export interface PackagingDialogData extends TrackingDialogData {
 
           @if (isEdit) {
             <label class="kora-label" for="batch-dlg-status">
-              <span class="kora-label__text">Status</span>
+              <span class="kora-label__text">Statut</span>
               <select
                 id="batch-dlg-status"
                 class="kora-select"
@@ -165,7 +165,7 @@ export interface PackagingDialogData extends TrackingDialogData {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -175,7 +175,7 @@ export interface PackagingDialogData extends TrackingDialogData {
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
-              saving() ? "Saving…" : isEdit ? "Save batch" : "Add batch"
+              saving() ? "Enregistrement…" : isEdit ? "Enregistrer le lot" : "Ajouter un lot"
             }}</span>
           </button>
         </div>
@@ -210,7 +210,7 @@ export class BatchDialog {
 
   readonly numberError = computed(() =>
     this.submitted() && this.number().trim().length === 0
-      ? "Enter a batch number."
+      ? "Saisissez un numéro de lot."
       : null,
   );
 
@@ -221,7 +221,7 @@ export class BatchDialog {
     const raw = this.quantityText().trim();
     const quantity = Number(raw);
     return raw === "" || Number.isNaN(quantity) || quantity < 0
-      ? "Quantity cannot be negative."
+      ? "La quantité ne peut pas être négative."
       : null;
   });
 
@@ -284,7 +284,7 @@ export class BatchDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not save this batch.").message,
+        toApiFailure(error, "Impossible d'enregistrer ce lot.").message,
       );
     } finally {
       this.saving.set(false);
@@ -299,19 +299,19 @@ export class BatchDialog {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit serial number" : "Add serial number" }}</h2>
+          <h2>{{ isEdit ? "Modifier le numéro de série" : "Ajouter un numéro de série" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update the status or note for this unit."
-                : "Register an individual unit with its serial number."
+                ? "Modifiez le statut ou la note de cette unité."
+                : "Enregistrez une unité individuelle avec son numéro de série."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -332,11 +332,11 @@ export class BatchDialog {
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         @if (data.serial; as serial) {
           <p class="serial-readonly">
-            Serial number <strong>{{ serial.number }}</strong>
+            Numéro de série <strong>{{ serial.number }}</strong>
           </p>
         } @else {
           <label class="kora-label" for="serial-dlg-number">
-            <span class="kora-label__text">Serial number *</span>
+            <span class="kora-label__text">Numéro de série *</span>
             <input
               id="serial-dlg-number"
               class="kora-input"
@@ -360,7 +360,7 @@ export class BatchDialog {
 
         @if (isEdit) {
           <label class="kora-label" for="serial-dlg-status">
-            <span class="kora-label__text">Status</span>
+            <span class="kora-label__text">Statut</span>
             <select
               id="serial-dlg-status"
               class="kora-select"
@@ -382,7 +382,7 @@ export class BatchDialog {
             type="text"
             [value]="note()"
             (input)="onNoteInput($event)"
-            placeholder="Optional note"
+            placeholder="Note (facultative)"
             maxlength="500"
           />
         </label>
@@ -395,7 +395,7 @@ export class BatchDialog {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -405,7 +405,7 @@ export class BatchDialog {
           >
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>
-              {{ saving() ? "Saving…" : isEdit ? "Save serial" : "Add serial" }}
+              {{ saving() ? "Enregistrement…" : isEdit ? "Enregistrer le numéro de série" : "Ajouter un numéro de série" }}
             </span>
           </button>
         </div>
@@ -454,7 +454,7 @@ export class SerialDialog {
 
   readonly numberError = computed(() =>
     this.submitted() && !this.isEdit && this.number().trim().length === 0
-      ? "Enter a serial number."
+      ? "Saisissez un numéro de série."
       : null,
   );
 
@@ -501,7 +501,7 @@ export class SerialDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not save this serial number.").message,
+        toApiFailure(error, "Impossible d'enregistrer ce numéro de série.").message,
       );
     } finally {
       this.saving.set(false);
@@ -516,13 +516,13 @@ export class SerialDialog {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit packaging" : "Add packaging" }}</h2>
-          <p>Define how many base units one package represents.</p>
+          <h2>{{ isEdit ? "Modifier le conditionnement" : "Ajouter un conditionnement" }}</h2>
+          <p>Définissez combien d'unités de base représente un emballage.</p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="cancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -542,14 +542,14 @@ export class SerialDialog {
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
         <label class="kora-label" for="packaging-dlg-label">
-          <span class="kora-label__text">Label *</span>
+          <span class="kora-label__text">Libellé *</span>
           <input
             id="packaging-dlg-label"
             class="kora-input"
             type="text"
             [value]="label()"
             (input)="onLabelInput($event)"
-            placeholder="Box of 12"
+            placeholder="Boîte de 12"
             maxlength="255"
             [attr.aria-invalid]="labelError() ? 'true' : null"
           />
@@ -565,7 +565,7 @@ export class SerialDialog {
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="packaging-dlg-factor">
-            <span class="kora-label__text">Conversion factor *</span>
+            <span class="kora-label__text">Facteur de conversion *</span>
             <input
               id="packaging-dlg-factor"
               class="kora-input"
@@ -588,14 +588,14 @@ export class SerialDialog {
           </label>
 
           <label class="kora-label" for="packaging-dlg-barcode">
-            <span class="kora-label__text">Barcode</span>
+            <span class="kora-label__text">Code-barres</span>
             <input
               id="packaging-dlg-barcode"
               class="kora-input"
               type="text"
               [value]="barcode()"
               (input)="onBarcodeInput($event)"
-              placeholder="Optional barcode"
+              placeholder="Code-barres (facultatif)"
               maxlength="255"
             />
           </label>
@@ -608,7 +608,7 @@ export class SerialDialog {
             [checked]="isDefault()"
             (change)="onDefaultChange($event)"
           />
-          <span>Use this packaging by default</span>
+          <span>Utiliser ce conditionnement par défaut</span>
         </label>
 
         <div class="kora-dialog__actions">
@@ -619,7 +619,7 @@ export class SerialDialog {
             (click)="cancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -631,10 +631,10 @@ export class SerialDialog {
             <span>
               {{
                 saving()
-                  ? "Saving…"
+                  ? "Enregistrement…"
                   : isEdit
-                    ? "Save packaging"
-                    : "Add packaging"
+                    ? "Enregistrer le conditionnement"
+                    : "Ajouter un conditionnement"
               }}
             </span>
           </button>
@@ -683,7 +683,7 @@ export class PackagingDialog {
 
   readonly labelError = computed(() =>
     this.submitted() && this.label().trim().length === 0
-      ? "Enter a packaging label."
+      ? "Saisissez un libellé de conditionnement."
       : null,
   );
 
@@ -694,7 +694,7 @@ export class PackagingDialog {
     const raw = this.conversionFactorText().trim();
     const factor = Number(raw);
     return raw === "" || Number.isNaN(factor) || factor <= 0
-      ? "Conversion factor must be greater than zero."
+      ? "Le facteur de conversion doit être supérieur à zéro."
       : null;
   });
 
@@ -750,7 +750,7 @@ export class PackagingDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not save this packaging.").message,
+        toApiFailure(error, "Impossible d'enregistrer ce conditionnement.").message,
       );
     } finally {
       this.saving.set(false);

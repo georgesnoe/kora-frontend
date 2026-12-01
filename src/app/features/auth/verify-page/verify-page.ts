@@ -61,15 +61,15 @@ export class VerifyPage {
 
   readonly verificationForm = form(this.model, (path) => {
     required(path.identifier, {
-      message: "Enter the email address you registered with.",
+      message: "Saisissez l'adresse e-mail utilisée lors de votre inscription.",
     });
-    email(path.identifier, { message: "Enter a valid email address." });
-    required(path.code, { message: "Enter the code from your email." });
+    email(path.identifier, { message: "Saisissez une adresse e-mail valide." });
+    required(path.code, { message: "Saisissez le code reçu par e-mail." });
     maxLength(path.code, 12, {
-      message: "Verification codes are at most 12 digits.",
+      message: "Les codes de vérification comportent au maximum 12 chiffres.",
     });
     pattern(path.code, /^\d{4,12}$/, {
-      message: "The code should contain only digits.",
+      message: "Le code doit contenir uniquement des chiffres.",
     });
   });
 
@@ -140,12 +140,13 @@ export class VerifyPage {
         this.normalizedIdentifier(),
       );
       this.resendNotice.set(
-        response.message || "A new verification code has been sent to your email.",
+        response.message ||
+          "Un nouveau code de vérification a été envoyé à votre adresse e-mail.",
       );
     } catch (error) {
       const failure = toApiFailure(
         error,
-        "We could not resend the verification code right now.",
+        "Nous n'avons pas pu renvoyer le code de vérification pour le moment.",
       );
       this.error.set(failure.message);
     } finally {
@@ -167,12 +168,12 @@ export class VerifyPage {
     } catch (error) {
       const failure = toApiFailure(
         error,
-        "We could not verify that code. Please try again.",
+        "Nous n'avons pas pu vérifier ce code. Veuillez réessayer.",
       );
 
       this.error.set(
         failure.status === 400
-          ? "That verification code is invalid or has expired. Check the latest email from Kora and try again."
+          ? "Ce code de vérification est invalide ou a expiré. Consultez le dernier e-mail de Kora et réessayez."
           : failure.message,
       );
     } finally {
@@ -182,7 +183,7 @@ export class VerifyPage {
 
   private fieldError(state: FieldState<string, string>): string | null {
     return state.touched() && state.invalid()
-      ? (state.errors()[0]?.message ?? "Check this field and try again.")
+      ? (state.errors()[0]?.message ?? "Vérifiez ce champ et réessayez.")
       : null;
   }
 }

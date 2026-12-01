@@ -144,7 +144,9 @@ export class ProductsPage {
   }
 
   onUnitChange(event: Event): void {
-    this.unitFilter.set((event.target as HTMLSelectElement).value as Unit | "all");
+    this.unitFilter.set(
+      (event.target as HTMLSelectElement).value as Unit | "all",
+    );
   }
 
   onStockFilterChange(event: Event): void {
@@ -182,8 +184,8 @@ export class ProductsPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          product ? "Product updated." : "Product created.",
-          "Dismiss",
+          product ? "Produit mis à jour." : "Produit créé.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -205,8 +207,8 @@ export class ProductsPage {
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
         this.snackBar.open(
-          variant ? "Variant updated." : "Variant added.",
-          "Dismiss",
+          variant ? "Variante mise à jour." : "Variante ajoutée.",
+          "Fermer",
           { duration: 3000 },
         );
       }
@@ -227,7 +229,7 @@ export class ProductsPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Stock line opened.", "Dismiss", {
+        this.snackBar.open("Ligne de stock ouverte.", "Fermer", {
           duration: 3000,
         });
       }
@@ -252,7 +254,7 @@ export class ProductsPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Stock movement recorded.", "Dismiss", {
+        this.snackBar.open("Mouvement de stock enregistré.", "Fermer", {
           duration: 3000,
         });
       }

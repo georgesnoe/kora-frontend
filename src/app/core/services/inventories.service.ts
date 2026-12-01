@@ -49,7 +49,7 @@ export class InventoriesService {
       );
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not load stocktaking sessions.").message,
+        toApiFailure(error, "Impossible de charger les inventaires.").message,
       );
     } finally {
       this.loading.set(false);
@@ -116,7 +116,7 @@ export class InventoriesService {
   private enterpriseId(): string {
     const id = this.workspace.activeEnterpriseId();
     if (!id) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     return id;
   }

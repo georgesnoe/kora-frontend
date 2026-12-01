@@ -1,12 +1,12 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Procurement</p>
-      <h1>Purchase orders</h1>
+      <p class="eyebrow">Approvisionnement</p>
+      <h1>Bons de commande</h1>
       <p class="kora-lede">
-        Raise supplier orders, track what has arrived, and receive stock into
+        Créez des commandes fournisseur, suivez les arrivages et réceptionnez le stock dans
         <strong>{{
-          workspace.activeEnterprise()?.name || "your workspace"
+          workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong
         >.
       </p>
@@ -22,15 +22,15 @@
           [disabled]="workspace.stores().length === 0"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>New order</span>
+          <span>Nouvelle commande</span>
         </button>
       </div>
     }
   </header>
 
   <app-workspace-empty-state
-    title="Set up purchase orders"
-    description="Create an enterprise and a store first, then add suppliers and product variants to build an order."
+    title="Configurer les bons de commande"
+    description="Créez d'abord une entreprise et un magasin, puis ajoutez des fournisseurs et des variantes de produit pour constituer une commande."
   />
 
   @if (workspace.hasEnterprises()) {
@@ -49,27 +49,27 @@
     }
 
     @if (orders.loading()) {
-      <p class="results" aria-live="polite">Loading purchase orders…</p>
+      <p class="results" aria-live="polite">Chargement des bons de commande…</p>
     }
 
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ summary().count }}</strong> orders
+        <strong>{{ summary().count }}</strong> commandes
       </span>
       <span class="kora-summary__item">
-        <strong>{{ money(summary().ordered) }}</strong> ordered
+        <strong>{{ money(summary().ordered) }}</strong> commandé
       </span>
       <span class="kora-summary__item">
-        <strong>{{ money(summary().received) }}</strong> received
+        <strong>{{ money(summary().received) }}</strong> reçu
       </span>
       <span class="kora-summary__item">
-        <strong>{{ money(summary().outstanding) }}</strong> outstanding
+        <strong>{{ money(summary().outstanding) }}</strong> en attente
       </span>
     </div>
 
-    <section class="kora-toolbar" aria-label="Filter purchase orders">
+    <section class="kora-toolbar" aria-label="Filtrer les bons de commande">
       <label class="kora-label" for="po-store">
-        <span class="kora-label__text">Store</span>
+        <span class="kora-label__text">Magasin</span>
         <select
           id="po-store"
           class="kora-select"
@@ -85,14 +85,14 @@
       </label>
 
       <label class="kora-label" for="po-status">
-        <span class="kora-label__text">Status</span>
+        <span class="kora-label__text">Statut</span>
         <select
           id="po-status"
           class="kora-select"
           [value]="statusFilter()"
           (change)="onStatusChange($event)"
         >
-          <option value="all">All statuses</option>
+          <option value="all">Tous les statuts</option>
           @for (option of statuses; track option) {
             <option [value]="option">{{ status(option).label }}</option>
           }
@@ -100,7 +100,7 @@
       </label>
 
       <label class="kora-label kora-toolbar__grow" for="po-search">
-        <span class="kora-label__text">Search</span>
+        <span class="kora-label__text">Recherche</span>
         <span class="kora-search">
           <span class="material-symbols-outlined" aria-hidden="true"
             >search</span
@@ -109,7 +109,7 @@
             id="po-search"
             class="kora-input"
             type="search"
-            placeholder="Reference, supplier, store, or SKU"
+            placeholder="Référence, fournisseur, magasin ou SKU"
             [value]="search()"
             (input)="onSearch($event)"
           />
@@ -118,25 +118,25 @@
     </section>
 
     <p class="results" aria-live="polite">
-      Showing {{ filtered().length }} of {{ orders.orders().length }} orders
-      across all stores
+      Affichage de {{ filtered().length }} commandes sur
+      {{ orders.orders().length }} dans tous les magasins
     </p>
 
     @if (filtered().length) {
       <div class="kora-table-wrap">
         <table class="kora-table">
           <caption class="sr-only">
-            Purchase orders in this store
+            Bons de commande de ce magasin
           </caption>
           <thead>
             <tr>
-              <th scope="col">Reference</th>
-              <th scope="col">Supplier</th>
-              <th scope="col">Store</th>
-              <th scope="col">Status</th>
+              <th scope="col">Référence</th>
+              <th scope="col">Fournisseur</th>
+              <th scope="col">Magasin</th>
+              <th scope="col">Statut</th>
               <th scope="col" class="numeric">Total</th>
               <th scope="col" class="numeric">Lines</th>
-              <th scope="col">Received</th>
+              <th scope="col">Reçu</th>
               <th scope="col">Date</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
@@ -173,7 +173,7 @@
                       aria-valuemax="100"
                       [attr.aria-valuenow]="p.percent"
                       [attr.aria-label]="
-                        'Receipt progress for ' + order.reference
+                        'Progression de la réception pour ' + order.reference
                       "
                     >
                       <span
@@ -197,7 +197,7 @@
                     (click)="toggleOrder(order.id)"
                     [attr.aria-expanded]="expandedOrderId() === order.id"
                     [attr.aria-label]="
-                      (expandedOrderId() === order.id ? 'Hide' : 'View') +
+                      (expandedOrderId() === order.id ? 'Hide' : 'Voir') +
                       ' details for ' +
                       order.reference
                     "
@@ -211,18 +211,18 @@
                           : "expand_more"
                       }}</span
                     >
-                    <span>View</span>
+                    <span>Voir</span>
                   </button>
                   <button
                     type="button"
                     class="kora-inline-btn"
                     (click)="openOrderDialog(order)"
-                    [attr.aria-label]="'Edit order ' + order.reference"
+                    [attr.aria-label]="'Modifier la commande ' + order.reference"
                   >
                     <span class="material-symbols-outlined" aria-hidden="true"
                       >edit</span
                     >
-                    <span>Edit</span>
+                    <span>Modifier</span>
                   </button>
                 </td>
               </tr>
@@ -238,15 +238,15 @@
         <strong>
           {{
             hasFilters()
-              ? "No purchase orders match these filters"
-              : "No purchase orders yet"
+              ? "Aucun bon de commande ne correspond à ces filtres"
+              : "Aucun bon de commande pour le moment"
           }}
         </strong>
         <span>
           {{
             hasFilters()
-              ? "Try a different search term or status."
-              : "Create a purchase order to start receiving stock from suppliers."
+              ? "Essayez un autre terme de recherche ou un autre statut."
+              : "Créez un bon de commande pour commencer à réceptionner le stock des fournisseurs."
           }}
         </span>
         @if (hasFilters()) {
@@ -256,7 +256,7 @@
             type="button"
             (click)="clearFilters()"
           >
-            Reset filters
+            Réinitialiser les filtres
           </button>
         } @else {
           <button
@@ -266,7 +266,7 @@
             (click)="openOrderDialog()"
             [disabled]="workspace.stores().length === 0"
           >
-            New order
+            Nouvelle commande
           </button>
         }
       </div>
@@ -276,14 +276,14 @@
       <section
         class="kora-card kora-panel order-detail"
         id="order-detail"
-        [attr.aria-label]="'Details for purchase order ' + order.reference"
+        [attr.aria-label]="'Détails du bon de commande ' + order.reference"
       >
         <div class="kora-panel__head">
           <div>
             <h2>{{ order.reference }}</h2>
             <p>
               {{ supplierName(order.supplierId) }} ·
-              {{ storeName(order.storeId) }} · Ordered
+              {{ storeName(order.storeId) }} · Commandé le
               {{ dateTime(order.orderDate) }}
             </p>
           </div>
@@ -297,7 +297,7 @@
             <button
               type="button"
               class="kora-dialog__close"
-              aria-label="Close order details"
+              aria-label="Fermer les détails de la commande"
               (click)="expandedOrderId.set(null)"
             >
               <span class="material-symbols-outlined" aria-hidden="true"
@@ -309,16 +309,16 @@
 
         <div class="kora-summary">
           <span class="kora-summary__item">
-            <strong>{{ money(order.totalAmount) }}</strong> ordered
+            <strong>{{ money(order.totalAmount) }}</strong> commandé
           </span>
           @if (order.expectedDate) {
             <span class="kora-summary__item">
-              Expected {{ date(order.expectedDate) }}
+              Prévu le {{ date(order.expectedDate) }}
             </span>
           }
           <span class="kora-summary__item">
             <strong>{{ order.lines.length }}</strong>
-            {{ order.lines.length === 1 ? "line" : "lines" }}
+            {{ order.lines.length === 1 ? "ligne" : "lignes" }}
           </span>
         </div>
 
@@ -331,14 +331,14 @@
         <div class="kora-table-wrap">
           <table class="kora-table">
             <caption class="sr-only">
-              Lines for purchase order
+              Lignes du bon de commande
               {{
                 order.reference
               }}
             </caption>
             <thead>
               <tr>
-                <th scope="col">Variant</th>
+                <th scope="col">Variante</th>
                 <th scope="col">SKU</th>
                 <th scope="col" class="numeric">Quantity</th>
                 <th scope="col" class="numeric">Received</th>
@@ -374,7 +374,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >edit</span
                 >
-                <span>Edit</span>
+                <span>Modifier</span>
               </button>
               <button
                 type="button"
@@ -384,7 +384,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >send</span
                 >
-                <span>Send</span>
+                <span>Envoyer</span>
               </button>
               <button
                 type="button"
@@ -394,7 +394,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >block</span
                 >
-                <span>Cancel</span>
+                <span>Annuler</span>
               </button>
             }
             @case ("SENT") {
@@ -406,7 +406,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >local_shipping</span
                 >
-                <span>Receive</span>
+                <span>Réceptionner</span>
               </button>
               <button
                 type="button"
@@ -416,7 +416,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >block</span
                 >
-                <span>Cancel</span>
+                <span>Annuler</span>
               </button>
             }
             @case ("PARTIALLY_RECEIVED") {
@@ -428,7 +428,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >local_shipping</span
                 >
-                <span>Receive</span>
+                <span>Réceptionner</span>
               </button>
               <button
                 type="button"
@@ -438,12 +438,12 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >block</span
                 >
-                <span>Cancel</span>
+                <span>Annuler</span>
               </button>
             }
             @default {
               <span class="kora-tag kora-tag--neutral">
-                No further actions are available for this order.
+                Aucune autre action n'est disponible pour cette commande.
               </span>
             }
           }

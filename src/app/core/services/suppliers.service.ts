@@ -45,7 +45,7 @@ export class SuppliersService {
       this.suppliers.set(suppliers);
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not load suppliers.").message,
+        toApiFailure(error, "Impossible de charger les fournisseurs.").message,
       );
     } finally {
       this.loading.set(false);
@@ -55,7 +55,7 @@ export class SuppliersService {
   async create(input: CreateSupplierRequest): Promise<Supplier> {
     const enterpriseId = this.workspace.activeEnterpriseId();
     if (!enterpriseId) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     const supplier = await firstValueFrom(
       this.http.post<Supplier>(
@@ -75,7 +75,7 @@ export class SuppliersService {
   ): Promise<Supplier> {
     const enterpriseId = this.workspace.activeEnterpriseId();
     if (!enterpriseId) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     const supplier = await firstValueFrom(
       this.http.put<Supplier>(
@@ -90,7 +90,7 @@ export class SuppliersService {
   async remove(supplierId: string): Promise<void> {
     const enterpriseId = this.workspace.activeEnterpriseId();
     if (!enterpriseId) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     await firstValueFrom(
       this.http.delete<void>(

@@ -1,12 +1,12 @@
 <div class="kora-page">
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
-      <p class="eyebrow">Stocktaking</p>
-      <h1>Stock counts</h1>
+      <p class="eyebrow">Inventaire</p>
+      <h1>Inventaires</h1>
       <p class="kora-lede">
-        Count stock in each store, review the variance, and post the result to
+        Comptez le stock dans chaque magasin, vérifiez l'écart et enregistrez le résultat dans
         <strong>{{
-          workspace.activeEnterprise()?.name || "your workspace"
+          workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong
         >.
       </p>
@@ -22,7 +22,7 @@
           [disabled]="!storeId()"
         >
           <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
-          <span>New count</span>
+          <span>Nouvel inventaire</span>
         </button>
       </div>
     }
@@ -45,7 +45,7 @@
         aria-busy="true"
       >
         <span class="material-symbols-outlined" aria-hidden="true">sync</span>
-        <span>Loading stock counts…</span>
+        <span>Chargement des inventaires…</span>
       </div>
     }
 
@@ -54,16 +54,16 @@
         <strong>{{ summary().sessions }}</strong> sessions
       </span>
       <span class="kora-summary__item">
-        <strong>{{ summary().lines }}</strong> lines
+        <strong>{{ summary().lines }}</strong> lignes
       </span>
       <span class="kora-summary__item">
-        <strong>{{ varianceLabel(summary().variance) }}</strong> total variance
+        <strong>{{ varianceLabel(summary().variance) }}</strong> écart total
       </span>
     </div>
 
-    <section class="kora-toolbar" aria-label="Filter stock counts">
+    <section class="kora-toolbar" aria-label="Filtrer les inventaires">
       <label class="kora-label kora-toolbar__grow">
-        <span class="kora-label__text">Search</span>
+        <span class="kora-label__text">Recherche</span>
         <span class="kora-search">
           <span class="material-symbols-outlined" aria-hidden="true"
             >search</span
@@ -71,7 +71,7 @@
           <input
             class="kora-input"
             type="search"
-            placeholder="Reference, variant, or SKU"
+            placeholder="Référence, variante ou SKU"
             [value]="search()"
             (input)="onSearch($event)"
           />
@@ -79,7 +79,7 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Store</span>
+        <span class="kora-label__text">Magasin</span>
         <select
           class="kora-select"
           [value]="storeId()"
@@ -94,13 +94,13 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Status</span>
+        <span class="kora-label__text">Statut</span>
         <select
           class="kora-select"
           [value]="statusFilter()"
           (change)="onStatusChange($event)"
         >
-          <option value="all">All statuses</option>
+          <option value="all">Tous les statuts</option>
           @for (status of statuses; track status) {
             <option [value]="status">{{ meta(status).label }}</option>
           }
@@ -109,10 +109,10 @@
     </section>
 
     <p class="results" aria-live="polite">
-      Showing {{ filtered().length }} of
-      {{ inventoriesService.inventories().length }} sessions
+      Affichage de {{ filtered().length }} sessions sur
+      {{ inventoriesService.inventories().length }}
       @if (selectedStoreName()) {
-        in {{ selectedStoreName() }}
+        dans {{ selectedStoreName() }}
       }
     </p>
 
@@ -121,12 +121,12 @@
         <table class="kora-table">
           <thead>
             <tr>
-              <th scope="col">Reference</th>
-              <th scope="col">Store</th>
-              <th scope="col">Status</th>
-              <th scope="col">Counted</th>
-              <th scope="col" class="numeric">Lines</th>
-              <th scope="col" class="numeric">Variance</th>
+              <th scope="col">Référence</th>
+              <th scope="col">Magasin</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Compté</th>
+              <th scope="col" class="numeric">Lignes</th>
+              <th scope="col" class="numeric">Ecart</th>
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
@@ -175,22 +175,22 @@
                           : null
                       "
                       [attr.aria-label]="
-                        (selectedId() === inventory.id ? 'Hide' : 'View') +
+                        (selectedId() === inventory.id ? 'Masquer' : 'Voir') +
                         ' count ' +
                         inventory.reference
                       "
                       (click)="toggleSelected(inventory.id)"
                     >
-                      {{ selectedId() === inventory.id ? "Hide" : "View" }}
+                      {{ selectedId() === inventory.id ? "Masquer" : "Voir" }}
                     </button>
                     @if (inventory.status === "DRAFT") {
                       <button
                         type="button"
                         class="kora-inline-btn"
-                        [attr.aria-label]="'Edit count ' + inventory.reference"
+                        [attr.aria-label]="inventory.reference"
                         (click)="openInventoryDialog(inventory)"
                       >
-                        Edit
+                        Modifier
                       </button>
                     }
                   </span>
@@ -205,14 +205,14 @@
         <section
           id="inventory-detail"
           class="kora-card kora-panel detail"
-          [attr.aria-label]="'Details for count ' + inventory.reference"
+          [attr.aria-label]="inventory.reference"
         >
           <div class="kora-panel__head">
             <div>
               <h2>{{ inventory.reference }}</h2>
               <p>
-                {{ selectedStoreName() || "Store" }} · Counted
-                {{ dateTime(inventory.countedAt) }} · Variance
+                {{ selectedStoreName() || "Magasin" }} · Compté le
+                {{ dateTime(inventory.countedAt) }} · Écart
                 {{ varianceLabel(inventoryVariance(inventory)) }}
               </p>
             </div>
@@ -223,7 +223,7 @@
                   class="kora-inline-btn"
                   (click)="openInventoryDialog(inventory)"
                 >
-                  Edit
+                  Modifier
                 </button>
                 <button
                   type="button"
@@ -231,7 +231,7 @@
                   [disabled]="busyId() === inventory.id"
                   (click)="runAction(inventory, 'start')"
                 >
-                  Start count
+                  Démarrer l'inventaire
                 </button>
                 <button
                   type="button"
@@ -239,7 +239,7 @@
                   [disabled]="busyId() === inventory.id"
                   (click)="runAction(inventory, 'cancel')"
                 >
-                  Cancel count
+                  Annuler l'inventaire
                 </button>
               } @else if (inventory.status === "IN_PROGRESS") {
                 <button
@@ -248,7 +248,7 @@
                   [disabled]="busyId() === inventory.id"
                   (click)="runAction(inventory, 'complete')"
                 >
-                  Complete
+                  Terminer
                 </button>
                 <button
                   type="button"
@@ -256,7 +256,7 @@
                   [disabled]="busyId() === inventory.id"
                   (click)="runAction(inventory, 'cancel')"
                 >
-                  Cancel count
+                  Annuler l'inventaire
                 </button>
               }
               <button
@@ -264,7 +264,7 @@
                 class="kora-inline-btn"
                 (click)="closeDetail()"
               >
-                Close
+                Fermer
               </button>
             </div>
           </div>
@@ -278,11 +278,11 @@
               <table class="kora-table">
                 <thead>
                   <tr>
-                    <th scope="col">Variant</th>
+                    <th scope="col">Variante</th>
                     <th scope="col">SKU</th>
-                    <th scope="col" class="numeric">Expected</th>
-                    <th scope="col" class="numeric">Counted</th>
-                    <th scope="col" class="numeric">Variance</th>
+                    <th scope="col" class="numeric">Attendu</th>
+                    <th scope="col" class="numeric">Compte</th>
+                    <th scope="col" class="numeric">Ecart</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -314,8 +314,8 @@
             </div>
           } @else {
             <div class="kora-empty">
-              <strong>No lines on this count</strong>
-              <span>Edit the count to add the variants you need to count.</span>
+              <strong>Aucune ligne dans cet inventaire</strong>
+              <span>Modifier the count to add the variants you need to count.</span>
             </div>
           }
         </section>
@@ -328,15 +328,15 @@
         <strong>
           {{
             hasFilters()
-              ? "No counts match these filters"
-              : "No stock counts yet"
+              ? "Aucun inventaire ne correspond à ces filtres"
+              : "Aucun inventaire pour le moment"
           }}
         </strong>
         <span>
           {{
             hasFilters()
-              ? "Try a different search term or reset the filters."
-              : "Create a count to compare counted stock with what the system expects."
+              ? "Essayez un autre terme de recherche ou réinitialisez les filtres."
+              : "Créez un inventaire pour comparer le stock compté au stock attendu par le système."
           }}
         </span>
         @if (hasFilters()) {
@@ -346,7 +346,7 @@
             type="button"
             (click)="clearFilters()"
           >
-            Reset filters
+            Réinitialiser les filtres
           </button>
         }
       </div>

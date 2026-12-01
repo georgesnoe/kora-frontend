@@ -2,12 +2,12 @@
   <header class="kora-page-head">
     <div class="kora-page-head__copy">
       <p class="eyebrow">Catalogue</p>
-      <h1>Variant tracking</h1>
+      <h1>Suivi des variantes</h1>
       <p class="kora-lede">
         Manage batches, serial numbers, and packaging conversions for each
         product variant in
         <strong>{{
-          workspace.activeEnterprise()?.name || "your workspace"
+          workspace.activeEnterprise()?.name || "votre espace de travail"
         }}</strong
         >.
       </p>
@@ -17,9 +17,9 @@
   <app-workspace-empty-state />
 
   @if (workspace.hasEnterprises()) {
-    <section class="kora-toolbar" aria-label="Choose a product variant">
+    <section class="kora-toolbar" aria-label="Choisir une variante de produit">
       <label class="kora-label">
-        <span class="kora-label__text">Product</span>
+        <span class="kora-label__text">Produit</span>
         <select
           class="kora-select"
           [value]="effectiveProductId()"
@@ -32,7 +32,7 @@
       </label>
 
       <label class="kora-label">
-        <span class="kora-label__text">Variant</span>
+        <span class="kora-label__text">Variante</span>
         <select
           class="kora-select"
           [value]="effectiveVariantId()"
@@ -51,16 +51,16 @@
 
     <div class="kora-summary">
       <span class="kora-summary__item">
-        <strong>{{ tracking.batches().length }}</strong> batches
+        <strong>{{ tracking.batches().length }}</strong> lots
       </span>
       <span class="kora-summary__item">
-        <strong>{{ tracking.serialNumbers().length }}</strong> serial numbers
+        <strong>{{ tracking.serialNumbers().length }}</strong> numéros de série
       </span>
       <span class="kora-summary__item">
-        <strong>{{ tracking.packagings().length }}</strong> packagings
+        <strong>{{ tracking.packagings().length }}</strong> conditionnements
       </span>
       <span class="kora-summary__item">
-        <strong>{{ totalCount() }}</strong> records on this variant
+        <strong>{{ totalCount() }}</strong> enregistrements sur cette variante
       </span>
     </div>
 
@@ -72,11 +72,11 @@
     }
 
     @if (tracking.loading()) {
-      <p class="results" aria-live="polite">Loading tracking data…</p>
+      <p class="results" aria-live="polite">Chargement des données de suivi…</p>
     }
 
     @if (effectiveVariantId()) {
-      <div class="tracking-tabs" role="tablist" aria-label="Tracking sections">
+      <div class="tracking-tabs" role="tablist" aria-label="Sections de suivi">
         @for (tab of tabs; track tab.id) {
           <button
             type="button"
@@ -106,8 +106,8 @@
           >
             <div class="kora-panel__head">
               <div>
-                <h2>Batches</h2>
-                <p>Track batch numbers, quantities, and expiry dates.</p>
+                <h2>Lots</h2>
+                <p>Suivez les numéros de lot, les quantités et les dates d'expiration.</p>
               </div>
               <button
                 type="button"
@@ -117,7 +117,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >add</span
                 >
-                Add batch
+                Ajouter un lot
               </button>
             </div>
 
@@ -126,10 +126,10 @@
                 <table class="kora-table">
                   <thead>
                     <tr>
-                      <th scope="col">Batch number</th>
-                      <th scope="col">Manufactured</th>
-                      <th scope="col">Expires</th>
-                      <th scope="col">Status</th>
+                      <th scope="col">Numéro de lot</th>
+                      <th scope="col">Fabriqué le</th>
+                      <th scope="col">Expire le</th>
+                      <th scope="col">Statut</th>
                       <th scope="col" class="numeric">Quantity</th>
                       <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
@@ -165,17 +165,17 @@
                               type="button"
                               class="kora-inline-btn"
                               (click)="openBatchDialog(batch)"
-                              [attr.aria-label]="'Edit batch ' + batch.number"
+                              [attr.aria-label]="'Modifier le lot ' + batch.number"
                             >
-                              Edit
+                              Modifier
                             </button>
                             <button
                               type="button"
                               class="kora-inline-btn kora-inline-btn--danger"
                               (click)="deleteBatch(batch)"
-                              [attr.aria-label]="'Delete batch ' + batch.number"
+                              [attr.aria-label]="'Supprimer le lot ' + batch.number"
                             >
-                              Delete
+                              Supprimer
                             </button>
                           </div>
                         </td>
@@ -191,14 +191,14 @@
                 >
                 <strong>No batches yet</strong>
                 <span
-                  >Add a batch to track manufacturing and expiry dates.</span
+                  >Ajoutez un lot pour suivre les dates de fabrication et d'expiration.</span
                 >
                 <button
                   type="button"
                   class="kora-inline-btn"
                   (click)="openBatchDialog()"
                 >
-                  Add batch
+                  Ajouter un lot
                 </button>
               </div>
             }
@@ -214,8 +214,8 @@
           >
             <div class="kora-panel__head">
               <div>
-                <h2>Serial numbers</h2>
-                <p>Follow individual units through their lifecycle.</p>
+                <h2>Numéros de série</h2>
+                <p>Suivez chaque unité tout au long de son cycle de vie.</p>
               </div>
               <button
                 type="button"
@@ -225,7 +225,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >add</span
                 >
-                Add serial
+                Ajouter un numéro de série
               </button>
             </div>
 
@@ -234,8 +234,8 @@
                 <table class="kora-table">
                   <thead>
                     <tr>
-                      <th scope="col">Serial number</th>
-                      <th scope="col">Status</th>
+                      <th scope="col">Numéro de série</th>
+                      <th scope="col">Statut</th>
                       <th scope="col">Note</th>
                       <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
@@ -270,20 +270,20 @@
                               class="kora-inline-btn"
                               (click)="openSerialDialog(serial)"
                               [attr.aria-label]="
-                                'Edit serial number ' + serial.number
+                                'Modifier serial number ' + serial.number
                               "
                             >
-                              Edit
+                              Modifier
                             </button>
                             <button
                               type="button"
                               class="kora-inline-btn kora-inline-btn--danger"
                               (click)="deleteSerial(serial)"
                               [attr.aria-label]="
-                                'Delete serial number ' + serial.number
+                                'Supprimer serial number ' + serial.number
                               "
                             >
-                              Delete
+                              Supprimer
                             </button>
                           </div>
                         </td>
@@ -298,13 +298,13 @@
                   >numbers</span
                 >
                 <strong>No serial numbers yet</strong>
-                <span>Add a serial number to follow an individual unit.</span>
+                <span>Ajoutez un numéro de série pour suivre une unité individuelle.</span>
                 <button
                   type="button"
                   class="kora-inline-btn"
                   (click)="openSerialDialog()"
                 >
-                  Add serial
+                  Ajouter un numéro de série
                 </button>
               </div>
             }
@@ -320,8 +320,8 @@
           >
             <div class="kora-panel__head">
               <div>
-                <h2>Packagings</h2>
-                <p>Define conversion factors between packs and base units.</p>
+                <h2>Conditionnements</h2>
+                <p>Définissez les facteurs de conversion entre les emballages et les unités de base.</p>
               </div>
               <button
                 type="button"
@@ -331,7 +331,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true"
                   >add</span
                 >
-                Add packaging
+                Ajouter un conditionnement
               </button>
             </div>
 
@@ -340,10 +340,10 @@
                 <table class="kora-table">
                   <thead>
                     <tr>
-                      <th scope="col">Label</th>
+                      <th scope="col">Libellé</th>
                       <th scope="col" class="numeric">Conversion factor</th>
-                      <th scope="col">Barcode</th>
-                      <th scope="col">Default</th>
+                      <th scope="col">Code-barres</th>
+                      <th scope="col">Par défaut</th>
                       <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
                   </thead>
@@ -368,7 +368,7 @@
                                 aria-hidden="true"
                                 >check</span
                               >
-                              Default
+                              Par défaut
                             </span>
                           } @else {
                             <span class="kora-tag kora-tag--neutral">—</span>
@@ -381,20 +381,20 @@
                               class="kora-inline-btn"
                               (click)="openPackagingDialog(packaging)"
                               [attr.aria-label]="
-                                'Edit packaging ' + packaging.label
+                                'Modifier packaging ' + packaging.label
                               "
                             >
-                              Edit
+                              Modifier
                             </button>
                             <button
                               type="button"
                               class="kora-inline-btn kora-inline-btn--danger"
                               (click)="deletePackaging(packaging)"
                               [attr.aria-label]="
-                                'Delete packaging ' + packaging.label
+                                'Supprimer packaging ' + packaging.label
                               "
                             >
-                              Delete
+                              Supprimer
                             </button>
                           </div>
                         </td>
@@ -409,13 +409,13 @@
                   >deployed_code</span
                 >
                 <strong>No packagings yet</strong>
-                <span>Add a packaging to convert packs into base units.</span>
+                <span>Ajoutez un conditionnement pour convertir les emballages en unités de base.</span>
                 <button
                   type="button"
                   class="kora-inline-btn"
                   (click)="openPackagingDialog()"
                 >
-                  Add packaging
+                  Ajouter un conditionnement
                 </button>
               </div>
             }
@@ -429,8 +429,8 @@
         >
         <strong>No variant selected</strong>
         <span
-          >Add a product with at least one variant before tracking batches or
-          serials.</span
+          >Ajoutez un produit avec au moins une variante avant de suivre les lots ou
+          les numéros de série.</span
         >
       </div>
     }

@@ -1,4 +1,7 @@
-import { Component, computed, input, model } from "@angular/core";
+import { Component, computed, input, model, signal } from "@angular/core";
+import { MatAutocompleteModule } from "@angular/material/autocomplete";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
 import {
   createDraftLine,
   type DraftLine,
@@ -7,10 +10,13 @@ import {
 
 export type LineEditorMode = "cost" | "price" | "count" | "transfer";
 
-type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
+type LineField = "quantity" | "value" | "discount" | "notes";
+
+const MAX_SUGGESTIONS = 50;
 
 /** Reusable editor for document lines (orders, transfers, sales, counts). */
 @Component({
+  imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule],
   selector: "app-line-items-editor",
   styles: `
     :host {
@@ -31,16 +37,16 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
 
     .editor__table {
       width: 100%;
-      min-width: 33rem;
+      min-width: 34rem;
       border-collapse: collapse;
       font-size: 0.82rem;
     }
 
     .editor__table th,
     .editor__table td {
-      padding: 0.4rem 0.5rem;
+      padding: 0.35rem 0.5rem;
       text-align: start;
-      vertical-align: middle;
+      vertical-align: top;
     }
 
     .editor__table thead th {
@@ -57,8 +63,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
       border-top: 1px solid var(--kora-border);
     }
 
-    .editor__table input,
-    .editor__table select {
+    .editor__table input:not([matinput]) {
       width: 100%;
       min-width: 5rem;
       min-height: 2.4rem;
@@ -76,8 +81,9 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
       font-variant-numeric: tabular-nums;
     }
 
-    .editor__variant {
-      min-width: 13rem !important;
+    .editor__variant-field {
+      width: 100%;
+      min-width: 13rem;
     }
 
     .editor__remove {
@@ -85,6 +91,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
       place-items: center;
       width: 2rem;
       height: 2rem;
+      margin-top: 0.2rem;
       padding: 0;
       border: 1px solid var(--kora-border-strong);
       border-radius: var(--kora-radius-sm);
@@ -111,7 +118,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
     <div class="editor">
       @if (variants().length === 0) {
         <p class="editor__hint">
-          Add a product variant before creating this document.
+          Ajoutez une variante de produit avant de créer ce document.
         </p>
       }
 
@@ -119,13 +126,13 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
         <table class="editor__table">
           <thead>
             <tr>
-              <th scope="col">Variant</th>
-              <th scope="col">Quantity</th>
+              <th scope="col">Article</th>
+              <th scope="col">Quantité</th>
               @if (showValue()) {
                 <th scope="col">{{ valueLabel() }}</th>
               }
               @if (showDiscount()) {
-                <th scope="col">Discount</th>
+                <th scope="col">Remise</th>
               }
               @if (showNotes()) {
                 <th scope="col">Note</th>
@@ -137,19 +144,36 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
             @for (line of lines(); track line.key; let index = $index) {
               <tr>
                 <td>
-                  <select
-                    class="editor__variant"
-                    [attr.aria-label]="'Variant for line ' + (index + 1)"
-                    [value]="line.variantId"
-                    (change)="onFieldChange(line.key, 'variantId', $event)"
+                  <mat-form-field
+                    appearance="outline"
+                    subscriptSizing="dynamic"
+                    class="editor__variant-field"
                   >
-                    <option value="">Select a variant</option>
-                    @for (option of variants(); track option.id) {
-                      <option [value]="option.id">
-                        {{ option.label }} · {{ option.sku }}
-                      </option>
-                    }
-                  </select>
+                    <mat-label>Article</mat-label>
+                    <input
+                      matInput
+                      type="text"
+                      autocomplete="off"
+                      placeholder="Saisissez pour rechercher…"
+                      [matAutocomplete]="variantAutocomplete"
+                      [value]="displayValue(line)"
+                      [attr.aria-label]="'Article de la ligne ' + (index + 1)"
+                      (input)="onVariantInput(line, $event)"
+                      (blur)="onVariantBlur(line)"
+                    />
+                    <mat-autocomplete
+                      #variantAutocomplete="matAutocomplete"
+                      (optionSelected)="
+                        onOptionSelected(line, $event.option.value)
+                      "
+                    >
+                      @for (option of optionsFor(line); track option.id) {
+                        <mat-option [value]="option">
+                          {{ option.label }} · {{ option.sku }}
+                        </mat-option>
+                      }
+                    </mat-autocomplete>
+                  </mat-form-field>
                 </td>
                 <td>
                   <input
@@ -157,7 +181,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
                     min="0"
                     step="any"
                     inputmode="decimal"
-                    [attr.aria-label]="'Quantity for line ' + (index + 1)"
+                    [attr.aria-label]="'Quantité de la ligne ' + (index + 1)"
                     [value]="line.quantity"
                     (input)="onFieldChange(line.key, 'quantity', $event)"
                   />
@@ -170,7 +194,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
                       step="any"
                       inputmode="decimal"
                       [attr.aria-label]="
-                        valueLabel() + ' for line ' + (index + 1)
+                        valueLabel() + ' de la ligne ' + (index + 1)
                       "
                       [value]="line.value"
                       (input)="onFieldChange(line.key, 'value', $event)"
@@ -184,7 +208,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
                       min="0"
                       step="any"
                       inputmode="decimal"
-                      [attr.aria-label]="'Discount for line ' + (index + 1)"
+                      [attr.aria-label]="'Remise de la ligne ' + (index + 1)"
                       [value]="line.discount"
                       (input)="onFieldChange(line.key, 'discount', $event)"
                     />
@@ -194,7 +218,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
                   <td>
                     <input
                       type="text"
-                      [attr.aria-label]="'Note for line ' + (index + 1)"
+                      [attr.aria-label]="'Note de la ligne ' + (index + 1)"
                       [value]="line.notes"
                       (input)="onFieldChange(line.key, 'notes', $event)"
                     />
@@ -204,7 +228,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
                   <button
                     type="button"
                     class="editor__remove"
-                    [attr.aria-label]="'Remove line ' + (index + 1)"
+                    [attr.aria-label]="'Supprimer la ligne ' + (index + 1)"
                     [disabled]="lines().length === 1"
                     (click)="removeLine(line.key)"
                   >
@@ -227,7 +251,7 @@ type LineField = "variantId" | "quantity" | "value" | "discount" | "notes";
           (click)="addLine()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">add</span>
-          <span>Add line</span>
+          <span>Ajouter une ligne</span>
         </button>
       </div>
     </div>
@@ -238,17 +262,26 @@ export class LineItemsEditor {
   readonly mode = input<LineEditorMode>("cost");
   readonly lines = model<readonly DraftLine[]>([createDraftLine()]);
 
+  /** Free-text typed by the user, kept per line until an article is chosen. */
+  private readonly queries = signal<Readonly<Record<string, string>>>({});
+
+  readonly sortedVariants = computed(() =>
+    [...this.variants()].sort((a, b) =>
+      a.label.localeCompare(b.label, "fr", { sensitivity: "base" }),
+    ),
+  );
+
   readonly showValue = computed(() => this.mode() !== "transfer");
   readonly showDiscount = computed(() => this.mode() === "price");
   readonly showNotes = computed(() => this.mode() !== "transfer");
   readonly valueLabel = computed(() => {
     switch (this.mode()) {
       case "cost":
-        return "Unit cost";
+        return "Coût unitaire";
       case "price":
-        return "Unit price";
+        return "Prix unitaire";
       case "count":
-        return "Counted";
+        return "Compté";
       default:
         return "";
     }
@@ -260,6 +293,11 @@ export class LineItemsEditor {
 
   removeLine(key: string): void {
     this.lines.update((lines) => lines.filter((line) => line.key !== key));
+    this.queries.update((queries) => {
+      const next = { ...queries };
+      delete next[key];
+      return next;
+    });
   }
 
   onFieldChange(key: string, field: LineField, event: Event): void {
@@ -268,6 +306,86 @@ export class LineItemsEditor {
       lines.map((line) =>
         line.key === key ? { ...line, [field]: value } : line,
       ),
+    );
+  }
+
+  displayValue(line: DraftLine): string {
+    const query = this.queries()[line.key];
+    return query !== undefined ? query : this.labelFor(line.variantId);
+  }
+
+  optionsFor(line: DraftLine): readonly VariantOption[] {
+    const query = (this.queries()[line.key] ?? "")
+      .trim()
+      .toLocaleLowerCase("fr");
+    const options = this.sortedVariants();
+    if (!query) {
+      return options.slice(0, MAX_SUGGESTIONS);
+    }
+
+    return options
+      .filter(
+        (option) =>
+          option.label.toLocaleLowerCase("fr").includes(query) ||
+          option.sku.toLocaleLowerCase("fr").includes(query),
+      )
+      .slice(0, MAX_SUGGESTIONS);
+  }
+
+  onVariantInput(line: DraftLine, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.queries.update((queries) => ({ ...queries, [line.key]: value }));
+
+    const exact = this.findExactMatch(value);
+    if (exact) {
+      this.updateLine(line.key, { variantId: exact.id });
+    }
+  }
+
+  onVariantBlur(line: DraftLine): void {
+    if (this.queries()[line.key] === undefined) {
+      return;
+    }
+    const query = this.queries()[line.key] ?? "";
+    const match = this.findExactMatch(query);
+    this.clearQuery(line.key);
+    this.updateLine(line.key, { variantId: match?.id ?? "" });
+  }
+
+  onOptionSelected(line: DraftLine, option: VariantOption): void {
+    this.clearQuery(line.key);
+    this.updateLine(line.key, { variantId: option.id });
+  }
+
+  private labelFor(variantId: string): string {
+    const option = this.sortedVariants().find((item) => item.id === variantId);
+    return option ? `${option.label} · ${option.sku}` : "";
+  }
+
+  private findExactMatch(value: string): VariantOption | undefined {
+    const needle = value.trim().toLocaleLowerCase("fr");
+    if (!needle) {
+      return undefined;
+    }
+    return this.sortedVariants().find(
+      (option) =>
+        option.label.toLocaleLowerCase("fr") === needle ||
+        `${option.label} · ${option.sku}`.toLocaleLowerCase("fr") === needle ||
+        option.sku.toLocaleLowerCase("fr") === needle,
+    );
+  }
+
+  private clearQuery(key: string): void {
+    this.queries.update((queries) => {
+      const next = { ...queries };
+      delete next[key];
+      return next;
+    });
+  }
+
+  private updateLine(key: string, patch: Partial<DraftLine>): void {
+    this.lines.update((lines) =>
+      lines.map((line) => (line.key === key ? { ...line, ...patch } : line)),
     );
   }
 }

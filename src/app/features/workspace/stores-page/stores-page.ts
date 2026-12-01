@@ -4,10 +4,7 @@ import { MatDialog } from "@angular/material/dialog";
 import { MatIconModule } from "@angular/material/icon";
 import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
 import { RouterLink } from "@angular/router";
-import type {
-  StockLevel,
-  Store,
-} from "../../../core/models/inventory.models";
+import type { StockLevel, Store } from "../../../core/models/inventory.models";
 import { WorkspaceService } from "../../../core/services/workspace.service";
 import { toApiFailure } from "../../../core/utils/api-error";
 import {
@@ -83,7 +80,7 @@ export class StoresPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Store added.", "Dismiss", { duration: 3000 });
+        this.snackBar.open("Magasin ajouté.", "Fermer", { duration: 3000 });
       }
     });
   }
@@ -102,7 +99,7 @@ export class StoresPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Store updated.", "Dismiss", { duration: 3000 });
+        this.snackBar.open("Magasin mis à jour.", "Fermer", { duration: 3000 });
       }
     });
   }
@@ -121,7 +118,7 @@ export class StoresPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Stock line opened.", "Dismiss", {
+        this.snackBar.open("Ligne de stock ouverte.", "Fermer", {
           duration: 3000,
         });
       }
@@ -146,7 +143,7 @@ export class StoresPage {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
-        this.snackBar.open("Stock movement recorded.", "Dismiss", {
+        this.snackBar.open("Mouvement de stock enregistré.", "Fermer", {
           duration: 3000,
         });
       }
@@ -174,13 +171,14 @@ export class StoresPage {
       await this.workspace.deleteStore(enterpriseId, store.id);
       this.confirmingDeleteId.set(null);
       this.snackBar.open(
-        `${store.name || store.location} deleted.`,
-        "Dismiss",
+        `${store.name || store.location} supprimé.`,
+        "Fermer",
         { duration: 3000 },
       );
     } catch (error) {
       this.actionError.set(
-        toApiFailure(error, "We could not delete this store.").message,
+        toApiFailure(error, "Nous n’avons pas pu supprimer ce magasin.")
+          .message,
       );
     } finally {
       this.deletingId.set(null);

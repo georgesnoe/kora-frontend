@@ -8,33 +8,33 @@ export interface StatusMeta {
 }
 
 const STATUS_VALUES: Readonly<Record<string, StatusMeta>> = {
-  DRAFT: { label: "Draft", tone: "neutral", icon: "edit_note" },
-  SENT: { label: "Sent", tone: "primary", icon: "send" },
+  DRAFT: { label: "Brouillon", tone: "neutral", icon: "edit_note" },
+  SENT: { label: "Envoyée", tone: "primary", icon: "send" },
   PARTIALLY_RECEIVED: {
-    label: "Partially received",
+    label: "Partiellement reçue",
     tone: "warning",
     icon: "local_shipping",
   },
-  RECEIVED: { label: "Received", tone: "success", icon: "inventory" },
-  CANCELLED: { label: "Cancelled", tone: "danger", icon: "block" },
-  IN_TRANSIT: { label: "In transit", tone: "warning", icon: "local_shipping" },
-  COMPLETED: { label: "Completed", tone: "success", icon: "check_circle" },
-  IN_PROGRESS: { label: "In progress", tone: "warning", icon: "fact_check" },
-  REFUNDED: { label: "Refunded", tone: "warning", icon: "undo" },
-  AVAILABLE: { label: "Available", tone: "success", icon: "check_circle" },
-  QUARANTINE: { label: "Quarantine", tone: "warning", icon: "coronavirus" },
-  BLOCKED: { label: "Blocked", tone: "danger", icon: "block" },
-  EXPIRED: { label: "Expired", tone: "neutral", icon: "event_busy" },
-  IN_STOCK: { label: "In stock", tone: "success", icon: "inventory_2" },
-  RESERVED: { label: "Reserved", tone: "warning", icon: "bookmark" },
-  SOLD: { label: "Sold", tone: "primary", icon: "sell" },
-  RETURNED: { label: "Returned", tone: "neutral", icon: "keyboard_return" },
-  IN_REPAIR: { label: "In repair", tone: "warning", icon: "build" },
-  SCRAPPED: { label: "Scrapped", tone: "danger", icon: "delete" },
+  RECEIVED: { label: "Reçue", tone: "success", icon: "inventory" },
+  CANCELLED: { label: "Annulée", tone: "danger", icon: "block" },
+  IN_TRANSIT: { label: "En transit", tone: "warning", icon: "local_shipping" },
+  COMPLETED: { label: "Terminée", tone: "success", icon: "check_circle" },
+  IN_PROGRESS: { label: "En cours", tone: "warning", icon: "fact_check" },
+  REFUNDED: { label: "Remboursée", tone: "warning", icon: "undo" },
+  AVAILABLE: { label: "Disponible", tone: "success", icon: "check_circle" },
+  QUARANTINE: { label: "Quarantaine", tone: "warning", icon: "coronavirus" },
+  BLOCKED: { label: "Bloquée", tone: "danger", icon: "block" },
+  EXPIRED: { label: "Expirée", tone: "neutral", icon: "event_busy" },
+  IN_STOCK: { label: "En stock", tone: "success", icon: "inventory_2" },
+  RESERVED: { label: "Réservée", tone: "warning", icon: "bookmark" },
+  SOLD: { label: "Vendue", tone: "primary", icon: "sell" },
+  RETURNED: { label: "Retournée", tone: "neutral", icon: "keyboard_return" },
+  IN_REPAIR: { label: "En réparation", tone: "warning", icon: "build" },
+  SCRAPPED: { label: "Mise au rebut", tone: "danger", icon: "delete" },
 };
 
 const FALLBACK_STATUS: StatusMeta = {
-  label: "Unknown",
+  label: "Inconnu",
   tone: "neutral",
   icon: "help",
 };
@@ -246,12 +246,12 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
 export const PAYMENT_METHOD_META: Readonly<
   Record<PaymentMethod, { readonly label: string; readonly icon: string }>
 > = {
-  CASH: { label: "Cash", icon: "payments" },
-  CARD: { label: "Card", icon: "credit_card" },
-  BANK_TRANSFER: { label: "Bank transfer", icon: "account_balance" },
+  CASH: { label: "Espèces", icon: "payments" },
+  CARD: { label: "Carte", icon: "credit_card" },
+  BANK_TRANSFER: { label: "Virement bancaire", icon: "account_balance" },
   MOBILE_MONEY: { label: "Mobile money", icon: "smartphone" },
-  CHECK: { label: "Check", icon: "receipt_long" },
-  OTHER: { label: "Other", icon: "more_horiz" },
+  CHECK: { label: "Chèque", icon: "receipt_long" },
+  OTHER: { label: "Autre", icon: "more_horiz" },
 };
 
 export interface Payment {

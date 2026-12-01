@@ -79,19 +79,19 @@ function toLocalInputValue(iso?: string): string {
     <div class="kora-dialog">
       <div class="kora-dialog__head">
         <div>
-          <h2>{{ isEdit ? "Edit transfer" : "New transfer" }}</h2>
+          <h2>{{ isEdit ? "Modifier le transfert" : "Nouveau transfert" }}</h2>
           <p>
             {{
               isEdit
-                ? "Update the request date, notes, or lines for this draft transfer."
-                : "Move stock between two stores. Lines are shipped from the source store."
+                ? "Modifiez la date de demande, les notes ou les lignes de ce brouillon de transfert."
+                : "Déplacez du stock entre deux magasins. Les lignes sont expédiées depuis le magasin d'origine."
             }}
           </p>
         </div>
         <button
           type="button"
           class="kora-dialog__close"
-          aria-label="Close dialog"
+          aria-label="Fermer la boîte de dialogue"
           (click)="onCancel()"
         >
           <span class="material-symbols-outlined" aria-hidden="true"
@@ -111,7 +111,7 @@ function toLocalInputValue(iso?: string): string {
 
       <form class="kora-dialog__form" (submit)="onSubmit($event)" novalidate>
         <label class="kora-label" for="transfer-reference">
-          <span class="kora-label__text">Reference *</span>
+          <span class="kora-label__text">Référence *</span>
           <input
             id="transfer-reference"
             class="kora-input"
@@ -142,7 +142,7 @@ function toLocalInputValue(iso?: string): string {
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="transfer-source">
-            <span class="kora-label__text">Source store *</span>
+            <span class="kora-label__text">Magasin d'origine *</span>
             <select
               id="transfer-source"
               class="kora-select"
@@ -153,7 +153,7 @@ function toLocalInputValue(iso?: string): string {
                 sourceError() || routeError() ? 'true' : null
               "
             >
-              <option value="">Select a store</option>
+              <option value="">Sélectionnez un magasin</option>
               @for (store of workspace.stores(); track store.id) {
                 <option [value]="store.id">
                   {{ store.name || store.location }} ({{ store.location }})
@@ -171,7 +171,7 @@ function toLocalInputValue(iso?: string): string {
           </label>
 
           <label class="kora-label" for="transfer-destination">
-            <span class="kora-label__text">Destination store *</span>
+            <span class="kora-label__text">Magasin de destination *</span>
             <select
               id="transfer-destination"
               class="kora-select"
@@ -185,7 +185,7 @@ function toLocalInputValue(iso?: string): string {
                 destinationError() ? 'transfer-destination-error' : null
               "
             >
-              <option value="">Select a store</option>
+              <option value="">Sélectionnez un magasin</option>
               @for (store of workspace.stores(); track store.id) {
                 <option [value]="store.id">
                   {{ store.name || store.location }} ({{ store.location }})
@@ -209,13 +209,13 @@ function toLocalInputValue(iso?: string): string {
 
         @if (isEdit) {
           <p class="kora-lede">
-            The reference and route are fixed after a transfer is created.
+            La référence et le trajet sont figés après la création du transfert.
           </p>
         }
 
         <div class="kora-dialog__row-2">
           <label class="kora-label" for="transfer-requested">
-            <span class="kora-label__text">Requested at (optional)</span>
+            <span class="kora-label__text">Demandé le (facultatif)</span>
             <input
               id="transfer-requested"
               class="kora-input"
@@ -242,13 +242,13 @@ function toLocalInputValue(iso?: string): string {
           </label>
 
           <label class="kora-label" for="transfer-notes">
-            <span class="kora-label__text">Notes (optional)</span>
+            <span class="kora-label__text">Notes (facultatif)</span>
             <input
               id="transfer-notes"
               class="kora-input"
               type="text"
               maxlength="500"
-              placeholder="Reason for this transfer"
+              placeholder="Motif de ce transfert"
               [value]="notes()"
               (input)="onNotesInput($event)"
             />
@@ -256,7 +256,7 @@ function toLocalInputValue(iso?: string): string {
         </div>
 
         <div>
-          <p class="kora-label__text" id="transfer-lines-label">Lines *</p>
+          <p class="kora-label__text" id="transfer-lines-label">Lignes *</p>
           <app-line-items-editor
             mode="transfer"
             [variants]="variantOptions()"
@@ -271,10 +271,10 @@ function toLocalInputValue(iso?: string): string {
               <span>{{ message }}</span>
             </span>
           }
-          <ul class="line-hints" aria-label="Stock hints for each line">
+          <ul class="line-hints" aria-label="Indications de stock pour chaque ligne">
             @for (line of lines(); track line.key; let index = $index) {
               <li>
-                <span>Line {{ index + 1 }}: {{ onHandHint(line) }}</span>
+                <span>Ligne {{ index + 1 }} : {{ onHandHint(line) }}</span>
                 @if (quantityWarning(line); as warning) {
                   <span class="line-hints__warn" role="status">
                     <span class="material-symbols-outlined" aria-hidden="true"
@@ -296,7 +296,7 @@ function toLocalInputValue(iso?: string): string {
             (click)="onCancel()"
             [disabled]="saving()"
           >
-            Cancel
+            Annuler
           </button>
           <button
             matButton="filled"
@@ -307,10 +307,10 @@ function toLocalInputValue(iso?: string): string {
             <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
             <span>{{
               saving()
-                ? "Saving…"
+                ? "Enregistrement…"
                 : isEdit
-                  ? "Save transfer"
-                  : "Create transfer"
+                  ? "Enregistrer le transfert"
+                  : "Créer le transfert"
             }}</span>
           </button>
         </div>
@@ -380,12 +380,12 @@ export class TransferDialog {
 
   readonly referenceError = computed(() =>
     this.submitted() && !this.reference().trim()
-      ? "Enter a transfer reference."
+      ? "Saisissez une référence de transfert."
       : null,
   );
 
   readonly sourceError = computed(() =>
-    this.submitted() && !this.sourceStoreId() ? "Choose a source store." : null,
+    this.submitted() && !this.sourceStoreId() ? "Choisissez un magasin d'origine." : null,
   );
 
   readonly routeError = computed(() => {
@@ -394,7 +394,7 @@ export class TransferDialog {
       this.sourceStoreId() &&
       this.sourceStoreId() === this.destinationStoreId()
     ) {
-      return "The destination store must differ from the source store.";
+      return "Le magasin de destination doit être différent du magasin d'origine.";
     }
     return null;
   });
@@ -404,7 +404,7 @@ export class TransferDialog {
       return null;
     }
     if (!this.destinationStoreId()) {
-      return "Choose a destination store.";
+      return "Choisissez un magasin de destination.";
     }
     return this.routeError();
   });
@@ -412,13 +412,13 @@ export class TransferDialog {
   readonly dateError = computed(() => {
     const value = this.requestedAtText().trim();
     return this.submitted() && value && !this.isValidDate(value)
-      ? "Enter a valid request date and time."
+      ? "Saisissez une date et une heure de demande valides."
       : null;
   });
 
   readonly linesError = computed(() =>
     this.submitted() && !this.hasValidLines()
-      ? "Add at least one line with a variant and a quantity above 0."
+      ? "Ajoutez au moins une ligne avec une variante et une quantité supérieure à 0."
       : null,
   );
 
@@ -444,14 +444,14 @@ export class TransferDialog {
 
   onHandHint(line: DraftLine): string {
     if (!line.variantId) {
-      return "Select a variant to see on-hand stock.";
+      return "Sélectionnez une variante pour voir le stock disponible.";
     }
     const quantity = this.onHand().get(line.variantId) ?? 0;
     const variant = this.workspace
       .variants()
       .find((item) => item.id === line.variantId);
     const unit = variant ? UNIT_META[variant.unit].short : "";
-    return `On hand in source store: ${formatNumber(quantity)}${unit ? ` ${unit}` : ""}`;
+    return `Stock disponible dans le magasin d'origine : ${formatNumber(quantity)}${unit ? ` ${unit}` : ""}`;
   }
 
   quantityWarning(line: DraftLine): string | null {
@@ -463,7 +463,7 @@ export class TransferDialog {
     if (quantity <= onHand) {
       return null;
     }
-    return `More than the ${formatNumber(onHand)} on hand in the source store. You can still save, but stock may go negative when shipped.`;
+    return `Quantité supérieure aux ${formatNumber(onHand)} unités disponibles dans le magasin d'origine. Vous pouvez quand même enregistrer, mais le stock pourrait devenir négatif lors de l'expédition.`;
   }
 
   onCancel(): void {
@@ -519,7 +519,7 @@ export class TransferDialog {
       this.dialogRef.close(true);
     } catch (error) {
       this.formError.set(
-        toApiFailure(error, "We could not save this transfer.").message,
+        toApiFailure(error, "Impossible d'enregistrer ce transfert.").message,
       );
     } finally {
       this.saving.set(false);

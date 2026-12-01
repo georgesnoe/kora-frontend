@@ -53,10 +53,10 @@ export class LoginPage {
 
   readonly loginForm = form(this.model, (path) => {
     required(path.email, {
-      message: "Enter the email address for your account.",
+      message: "Saisissez l'adresse e-mail de votre compte.",
     });
-    email(path.email, { message: "Enter a valid email address." });
-    required(path.password, { message: "Enter your password." });
+    email(path.email, { message: "Saisissez une adresse e-mail valide." });
+    required(path.password, { message: "Saisissez votre mot de passe." });
   });
 
   readonly loading = signal(false);
@@ -64,9 +64,9 @@ export class LoginPage {
   readonly needsVerification = signal(false);
   readonly notice = signal<string | null>(
     this.route.snapshot.queryParamMap.get("signedOut") === "1"
-      ? "You have been signed out securely on this device."
+      ? "Vous avez été déconnecté en toute sécurité sur cet appareil."
       : this.route.snapshot.queryParamMap.get("expired") === "1"
-        ? "Your session expired. Sign in again to continue."
+        ? "Votre session a expiré. Reconnectez-vous pour continuer."
         : null,
   );
   readonly showPassword = signal(false);
@@ -108,18 +108,18 @@ export class LoginPage {
     } catch (error) {
       const failure = toApiFailure(
         error,
-        "We could not sign you in right now. Please try again.",
+        "Nous n'avons pas pu vous connecter pour le moment. Veuillez réessayer.",
       );
 
       this.needsVerification.set(failure.status === 403);
 
       if (failure.status === 401) {
         this.error.set(
-          "That email and password combination does not match our records.",
+          "Cette combinaison d'adresse e-mail et de mot de passe ne correspond à aucun compte.",
         );
       } else if (failure.status === 403) {
         this.error.set(
-          "Your email address is not verified yet. Enter the verification code from your inbox to continue.",
+          "Votre adresse e-mail n'est pas encore vérifiée. Saisissez le code de vérification reçu par e-mail pour continuer.",
         );
       } else {
         this.error.set(failure.message);
@@ -131,7 +131,7 @@ export class LoginPage {
 
   private fieldError(state: FieldState<string, string>): string | null {
     return state.touched() && state.invalid()
-      ? (state.errors()[0]?.message ?? "Check this field and try again.")
+      ? (state.errors()[0]?.message ?? "Vérifiez ce champ et réessayez.")
       : null;
   }
 

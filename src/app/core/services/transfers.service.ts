@@ -46,7 +46,7 @@ export class TransfersService {
       );
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not load transfers.").message,
+        toApiFailure(error, "Impossible de charger les transferts.").message,
       );
     } finally {
       this.loading.set(false);
@@ -104,7 +104,7 @@ export class TransfersService {
   private enterpriseId(): string {
     const id = this.workspace.activeEnterpriseId();
     if (!id) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     return id;
   }

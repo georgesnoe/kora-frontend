@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">Aller au contenu</a>
 
 <mat-sidenav-container class="shell">
   <mat-sidenav
@@ -13,7 +13,7 @@
       <a
         class="side__brand"
         routerLink="/app/dashboard"
-        aria-label="Kora dashboard"
+        aria-label="Tableau de bord Kora"
         (click)="onNavigate()"
       >
         <app-brand-mark [size]="34" />
@@ -22,7 +22,7 @@
       @if (activeEnterprise(); as enterprise) {
         <div class="side__company">
           <label class="side__label" for="enterprise-switcher"
-            >Enterprise</label
+            >Entreprise</label
           >
           <select
             id="enterprise-switcher"
@@ -38,7 +38,7 @@
             <span class="kora-tag kora-tag--neutral">{{
               enterprise.currency
             }}</span>
-            <span>{{ workspace.stores().length }} stores</span>
+            <span>{{ workspace.stores().length }} magasins</span>
           </p>
           <a
             class="side__new"
@@ -48,14 +48,14 @@
             <mat-icon fontSet="material-symbols-outlined"
               >add_business</mat-icon
             >
-            <span>New enterprise</span>
+            <span>Nouvelle entreprise</span>
           </a>
         </div>
       } @else {
         <div class="side__company side__company--empty">
-          <p class="side__label">Enterprise</p>
+          <p class="side__label">Entreprise</p>
           <p class="side__empty-copy">
-            Create an enterprise to start managing stock.
+            Créez une entreprise pour commencer à gérer votre stock.
           </p>
           <a
             class="side__new"
@@ -65,12 +65,12 @@
             <mat-icon fontSet="material-symbols-outlined"
               >add_business</mat-icon
             >
-            <span>Create enterprise</span>
+            <span>Créer une entreprise</span>
           </a>
         </div>
       }
 
-      <nav class="side__nav" aria-label="Workspace">
+      <nav class="side__nav" aria-label="Navigation principale">
         @for (item of navItems; track item.path) {
           <a
             class="side__link"
@@ -112,7 +112,7 @@
           [disabled]="signingOut()"
         >
           <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
-          <span>{{ signingOut() ? "Signing out…" : "Sign out" }}</span>
+          <span>{{ signingOut() ? "Déconnexion…" : "Se déconnecter" }}</span>
         </button>
       </div>
     </div>
@@ -124,7 +124,7 @@
         class="topbar__menu"
         type="button"
         (click)="openMenu()"
-        aria-label="Open navigation"
+        aria-label="Ouvrir la navigation"
       >
         <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
       </button>
@@ -137,19 +137,19 @@
         <div class="topbar__context">
           <span class="topbar__enterprise">{{ enterprise.name }}</span>
           <span class="topbar__meta">
-            {{ enterprise.currency }} · {{ workspace.stores().length }} stores
+            {{ enterprise.currency }} · {{ workspace.stores().length }} magasins
           </span>
         </div>
       } @else {
         <div class="topbar__context">
-          <span class="topbar__enterprise">No enterprise yet</span>
-          <span class="topbar__meta">Create one to begin</span>
+          <span class="topbar__enterprise">Aucune entreprise pour le moment</span>
+          <span class="topbar__meta">Créez-en une pour commencer</span>
         </div>
       }
 
       <div class="topbar__right">
         @if (workspace.loading()) {
-          <span class="topbar__loading" role="status">Syncing…</span>
+          <span class="topbar__loading" role="status">Synchronisation…</span>
         }
         <a
           class="topbar__avatar"
@@ -178,7 +178,7 @@
             class="shell__retry"
             (click)="workspace.refresh()"
           >
-            Retry
+            Réessayer
           </button>
         </div>
       }
@@ -186,7 +186,7 @@
       <router-outlet />
     </main>
 
-    <nav class="bottom-nav" aria-label="Quick navigation">
+    <nav class="bottom-nav" aria-label="Navigation rapide">
       @for (item of bottomNav; track item.path) {
         <a
           class="bottom-nav__link"
@@ -207,10 +207,10 @@
         class="bottom-nav__link"
         type="button"
         (click)="openMenu()"
-        aria-label="More navigation"
+        aria-label="Plus d’options de navigation"
       >
         <mat-icon fontSet="material-symbols-outlined">more_horiz</mat-icon>
-        <span>More</span>
+        <span>Plus</span>
       </button>
     </nav>
   </mat-sidenav-content>

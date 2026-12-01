@@ -47,7 +47,7 @@ export class PurchaseOrdersService {
       );
     } catch (error) {
       this.error.set(
-        toApiFailure(error, "We could not load purchase orders.").message,
+        toApiFailure(error, "Impossible de charger les bons de commande.").message,
       );
     } finally {
       this.loading.set(false);
@@ -121,7 +121,7 @@ export class PurchaseOrdersService {
   private enterpriseId(): string {
     const id = this.workspace.activeEnterpriseId();
     if (!id) {
-      throw new Error("No enterprise is selected.");
+      throw new Error("Aucune entreprise n'est sélectionnée.");
     }
     return id;
   }
