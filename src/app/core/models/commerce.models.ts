@@ -217,15 +217,12 @@ export interface Sale {
 }
 
 export interface CreateSaleRequest {
-  readonly reference: string;
-  readonly soldAt?: string;
   readonly customerName?: string;
   readonly notes?: string;
   readonly lines: readonly OrderLineInput[];
 }
 
 export interface UpdateSaleRequest {
-  readonly soldAt?: string;
   readonly customerName?: string;
   readonly notes?: string;
   readonly lines?: readonly OrderLineInput[];

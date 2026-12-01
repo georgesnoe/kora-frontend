@@ -993,3 +993,301 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Responsive consistency pass — shared controls, rhythm and mobile type
+// ---------------------------------------------------------------------------
+:root {
+  --kora-space-1: 0.25rem;
+  --kora-space-2: 0.5rem;
+  --kora-space-3: 0.75rem;
+  --kora-space-4: 1rem;
+  --kora-space-5: 1.25rem;
+  --kora-space-6: 1.5rem;
+  --kora-control-height: 2.75rem;
+  --kora-control-radius: 0.65rem;
+  --kora-page-gutter: clamp(0.75rem, 2.4vw, 1.75rem);
+  --kora-text-display: clamp(1.55rem, 1.25rem + 1.25vw, 2.35rem);
+  --kora-text-title: clamp(1.25rem, 1.12rem + 0.55vw, 1.65rem);
+  --kora-text-subtitle: clamp(0.98rem, 0.94rem + 0.2vw, 1.08rem);
+  --kora-text-body: clamp(0.875rem, 0.85rem + 0.15vw, 0.96rem);
+  --kora-text-small: clamp(0.75rem, 0.73rem + 0.1vw, 0.82rem);
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body, button, input, textarea, select, .mat-mdc-button,
+.mat-mdc-form-field, .mat-mdc-select, .mat-mdc-option {
+  font-family: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.kora-page {
+  width: 100%;
+  min-width: 0;
+  gap: clamp(0.9rem, 2vw, 1.4rem);
+}
+
+.kora-page-head {
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.kora-page-head__copy,
+.kora-page-actions,
+.kora-panel,
+.kora-panel__head,
+.kora-toolbar,
+.kora-grid-2,
+.kora-stat-grid {
+  min-width: 0;
+}
+
+.kora-page-actions {
+  gap: 0.5rem;
+}
+
+.kora-panel {
+  gap: clamp(0.8rem, 1.5vw, 1.1rem);
+  padding: clamp(0.9rem, 2vw, 1.3rem);
+}
+
+.kora-panel__head h2,
+.kora-panel > h2 {
+  font-size: var(--kora-text-subtitle);
+}
+
+.kora-toolbar {
+  align-items: end;
+  gap: 0.7rem;
+  padding: clamp(0.7rem, 1.5vw, 0.9rem);
+}
+
+.kora-label {
+  gap: 0.35rem;
+  font-size: var(--kora-text-small);
+}
+
+.kora-input,
+.kora-select,
+.kora-textarea,
+.kora-field input,
+.kora-field textarea,
+.kora-field .mat-mdc-select-trigger {
+  min-height: var(--kora-control-height);
+  border-radius: var(--kora-control-radius);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.kora-input,
+.kora-select,
+.kora-textarea {
+  border-color: var(--kora-border-strong);
+  background-color: var(--kora-surface);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.kora-input:hover,
+.kora-select:hover,
+.kora-textarea:hover {
+  border-color: var(--kora-muted);
+}
+
+.kora-input:focus,
+.kora-select:focus,
+.kora-textarea:focus {
+  border-color: var(--kora-primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kora-primary) 13%, transparent);
+}
+
+.kora-table-wrap {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.kora-table {
+  min-width: 38rem;
+  font-size: 0.8rem;
+}
+
+.kora-table th,
+.kora-table td {
+  padding: 0.65rem 0.75rem;
+  vertical-align: middle;
+}
+
+.kora-tag {
+  min-height: 1.5rem;
+  font-size: 0.68rem;
+}
+
+.kora-inline-btn {
+  min-height: 2.25rem;
+  border-radius: 0.55rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+
+.mat-mdc-button-base {
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.mat-mdc-form-field {
+  min-width: 0;
+}
+
+.mat-mdc-form-field-infix {
+  min-width: 0;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  html { font-size: 15px; }
+  body { font-size: 0.9rem; }
+
+  .kora-page-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .kora-page-actions {
+    width: 100%;
+  }
+
+  .kora-page-actions > button,
+  .kora-page-actions > a {
+    max-width: 100%;
+  }
+
+  .kora-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .kora-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kora-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .kora-toolbar > *,
+  .kora-toolbar__grow {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .kora-panel {
+    padding: 0.9rem;
+    border-radius: 0.8rem;
+  }
+
+  .kora-table {
+    min-width: 35rem;
+    font-size: 0.76rem;
+  }
+
+  .kora-table th,
+  .kora-table td {
+    padding: 0.55rem 0.6rem;
+  }
+
+  .kora-summary {
+    gap: 0.35rem;
+  }
+
+  .kora-summary__item {
+    font-size: 0.7rem;
+  }
+
+  .mat-mdc-button-base {
+    min-height: 2.5rem;
+    font-size: 0.82rem;
+  }
+
+  .kora-cta,
+  .kora-secondary {
+    min-height: 2.65rem;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 380px) {
+  html { font-size: 14px; }
+  .kora-stat-grid { grid-template-columns: minmax(0, 1fr); }
+  .kora-page-actions { align-items: stretch; }
+  .kora-page-actions > button { flex: 1 1 100%; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .kora-toolbar { align-items: end; }
+  .kora-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Dashboard and feature grids must shrink with the content column, not the viewport.
+.kora-stat-grid > *,
+.kora-grid-2 > *,
+.kora-grid-2 > section,
+app-stat-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 1100px) {
+  .kora-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kora-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .kora-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kora-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  // mat-sidenav-content keeps the viewport width after the drawer is laid out
+  // in some CDK/browser combinations; cap it to the actual remaining column.
+  mat-sidenav-content.shell__content {
+    box-sizing: border-box;
+    width: calc(100vw - 280px) !important;
+    max-width: calc(100vw - 280px);
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .shell__main {
+    width: 100%;
+    max-width: 86rem;
+    min-width: 0;
+    margin-inline: auto;
+  }
+}

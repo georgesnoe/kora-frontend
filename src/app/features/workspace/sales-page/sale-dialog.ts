@@ -23,27 +23,6 @@ export interface SaleDialogData {
   readonly sale?: Sale;
 }
 
-function toLocalInput(value: string | undefined): string {
-  if (!value) {
-    return "";
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  const pad = (part: number): string => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function toIso(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-  const date = new Date(trimmed);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
-
 @Component({
   imports: [MatButtonModule, MatDialogModule, MatIconModule, LineItemsEditor],
   selector: "app-sale-dialog",
@@ -82,27 +61,14 @@ function toIso(value: string): string | undefined {
       }
 
       <form class="kora-dialog__form" (submit)="save($event)" novalidate>
-        <label class="kora-label" for="sale-dlg-reference">
-          <span class="kora-label__text">Référence *</span>
-          <input
-            id="sale-dlg-reference"
-            class="kora-input"
-            type="text"
-            [value]="reference()"
-            (input)="onReferenceInput($event)"
-            placeholder="SALE-2026-001"
-            maxlength="255"
-            [attr.aria-invalid]="referenceError() ? 'true' : null"
-          />
-          @if (referenceError(); as message) {
-            <span class="field-error" role="alert">
-              <span class="material-symbols-outlined" aria-hidden="true"
-                >error</span
-              >
-              <span>{{ message }}</span>
-            </span>
-          }
-        </label>
+        @if (isEdit && data.sale) {
+          <div class="kora-label">
+            <span class="kora-label__text">Reference de vente</span>
+            <div class="kora-input" aria-readonly="true">{{ data.sale.reference }}</div>
+          </div>
+        } @else {
+          <p class="kora-lede">Reference et date attribuees automatiquement a la creation.</p>
+        }
 
         <label class="kora-label" for="sale-dlg-customer">
           <span class="kora-label__text">Client</span>
@@ -114,17 +80,6 @@ function toIso(value: string): string | undefined {
             (input)="onCustomerInput($event)"
             placeholder="Nom du client (facultatif)"
             maxlength="255"
-          />
-        </label>
-
-        <label class="kora-label" for="sale-dlg-sold-at">
-          <span class="kora-label__text">Vendue le</span>
-          <input
-            id="sale-dlg-sold-at"
-            class="kora-input"
-            type="datetime-local"
-            [value]="soldAtLocal()"
-            (input)="onSoldAtInput($event)"
           />
         </label>
 
@@ -204,9 +159,7 @@ export class SaleDialog {
   readonly data = inject<SaleDialogData>(MAT_DIALOG_DATA);
 
   readonly isEdit = Boolean(this.data.sale);
-  readonly reference = signal(this.data.sale?.reference ?? "");
   readonly customerName = signal(this.data.sale?.customerName ?? "");
-  readonly soldAtLocal = signal(toLocalInput(this.data.sale?.soldAt));
   readonly notes = signal(this.data.sale?.notes ?? "");
   readonly lines = signal<readonly DraftLine[]>(
     this.data.sale && this.data.sale.lines.length > 0
@@ -234,16 +187,6 @@ export class SaleDialog {
       unit: variant.unit,
     })),
   );
-
-  readonly referenceError = computed(() => {
-    const serverError = this.fieldErrors()["reference"];
-    if (serverError) {
-      return serverError;
-    }
-    return this.submitted() && this.reference().trim().length === 0
-      ? "Saisissez une référence de vente."
-      : null;
-  });
 
   readonly linesError = computed(() => {
     if (!this.submitted()) {
@@ -288,16 +231,8 @@ export class SaleDialog {
     return null;
   });
 
-  onReferenceInput(event: Event): void {
-    this.reference.set((event.target as HTMLInputElement).value);
-  }
-
   onCustomerInput(event: Event): void {
     this.customerName.set((event.target as HTMLInputElement).value);
-  }
-
-  onSoldAtInput(event: Event): void {
-    this.soldAtLocal.set((event.target as HTMLInputElement).value);
   }
 
   onNotesInput(event: Event): void {
@@ -314,9 +249,8 @@ export class SaleDialog {
     this.error.set(null);
     this.fieldErrors.set({});
 
-    const reference = this.reference().trim();
     const lines = this.lines().filter((line) => line.variantId);
-    if (!reference || this.linesError()) {
+    if (this.linesError()) {
       return;
     }
 
@@ -328,7 +262,6 @@ export class SaleDialog {
       ...(line.notes.trim() ? { notes: line.notes.trim() } : {}),
     }));
 
-    const soldAt = toIso(this.soldAtLocal());
     const customerName = this.customerName().trim();
     const notes = this.notes().trim();
 
@@ -336,15 +269,12 @@ export class SaleDialog {
     try {
       if (this.data.sale) {
         await this.salesService.update(this.data.storeId, this.data.sale.id, {
-          ...(soldAt ? { soldAt } : {}),
           ...(customerName ? { customerName } : {}),
           ...(notes ? { notes } : {}),
           lines: orderLines,
         });
       } else {
         await this.salesService.create(this.data.storeId, {
-          reference,
-          ...(soldAt ? { soldAt } : {}),
           ...(customerName ? { customerName } : {}),
           ...(notes ? { notes } : {}),
           lines: orderLines,

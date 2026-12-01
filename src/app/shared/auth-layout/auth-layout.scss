@@ -11,6 +11,7 @@
 
 .auth-shell__inner {
   display: grid;
+  min-width: 0;
   gap: clamp(1.5rem, 4vw, 2.5rem);
   align-items: center;
   width: min(68rem, 100%);
@@ -85,7 +86,7 @@
   }
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1120px) {
   .auth-shell__inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(3rem, 6vw, 5.5rem);

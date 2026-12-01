@@ -94,19 +94,8 @@ export interface PaymentDialogData {
           </select>
         </label>
 
-        <label class="kora-label" for="payment-dlg-paid-at">
-          <span class="kora-label__text">Payé le</span>
-          <input
-            id="payment-dlg-paid-at"
-            class="kora-input"
-            type="datetime-local"
-            [value]="paidAtLocal()"
-            (input)="onPaidAtInput($event)"
-          />
-        </label>
-
         <label class="kora-label" for="payment-dlg-reference">
-          <span class="kora-label__text">Référence</span>
+          <span class="kora-label__text">Reference externe (facultatif)</span>
           <input
             id="payment-dlg-reference"
             class="kora-input"
@@ -173,7 +162,6 @@ export class PaymentDialog {
 
   readonly amountText = signal(String(this.data.sale.amountDue));
   readonly method = signal<PaymentMethod>("CASH");
-  readonly paidAtLocal = signal("");
   readonly reference = signal("");
   readonly notes = signal("");
 
@@ -204,10 +192,6 @@ export class PaymentDialog {
     this.method.set((event.target as HTMLSelectElement).value as PaymentMethod);
   }
 
-  onPaidAtInput(event: Event): void {
-    this.paidAtLocal.set((event.target as HTMLInputElement).value);
-  }
-
   onReferenceInput(event: Event): void {
     this.reference.set((event.target as HTMLInputElement).value);
   }
@@ -230,12 +214,6 @@ export class PaymentDialog {
       return;
     }
 
-    const paidAtText = this.paidAtLocal().trim();
-    const paidAtDate = paidAtText ? new Date(paidAtText) : null;
-    const paidAt =
-      paidAtDate && !Number.isNaN(paidAtDate.getTime())
-        ? paidAtDate.toISOString()
-        : undefined;
     const reference = this.reference().trim();
     const notes = this.notes().trim();
 
@@ -247,7 +225,6 @@ export class PaymentDialog {
         {
           amount,
           method: this.method(),
-          ...(paidAt ? { paidAt } : {}),
           ...(reference ? { reference } : {}),
           ...(notes ? { notes } : {}),
         },
