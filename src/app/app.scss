@@ -2,3 +2,70 @@
   display: block;
   min-height: 100dvh;
 }
+
+.pwa-install {
+  position: fixed;
+  z-index: 1200;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--kora-primary, #6b4b38);
+  color: #fff;
+  box-shadow: 0 4px 18px rgb(39 35 31 / 18%);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-install:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.pwa-install .material-symbols-outlined {
+  font-size: 1.2rem;
+}
+
+.pwa-install-help {
+  position: fixed;
+  z-index: 1201;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.8rem);
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1.15rem 1.2rem;
+  border: 1px solid var(--kora-border, #e6dfd6);
+  border-radius: 1rem;
+  background: var(--kora-surface, #fffefa);
+  color: var(--kora-ink, #27231f);
+  box-shadow: 0 8px 30px rgb(39 35 31 / 14%);
+  font-size: 0.875rem;
+}
+
+.pwa-install-help ol {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.45;
+}
+
+.pwa-install-help__close {
+  float: right;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}

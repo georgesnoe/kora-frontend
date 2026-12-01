@@ -1,1 +1,44 @@
 <router-outlet />
+
+@if (canInstall()) {
+  <button
+    class="pwa-install"
+    type="button"
+    (click)="installApp()"
+    [disabled]="installing()"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">download</span>
+    <span>{{ installing() ? "Installation…" : "Installer Kora" }}</span>
+  </button>
+} @else if (isIosInstallable() && !isInstalled()) {
+  <button
+    class="pwa-install"
+    type="button"
+    (click)="openInstallHelp()"
+    [attr.aria-expanded]="showIosHelp()"
+    aria-controls="pwa-ios-help"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">ios_share</span>
+    <span>Installer Kora</span>
+  </button>
+}
+
+@if (showIosHelp() && isIosInstallable()) {
+  <aside class="pwa-install-help" id="pwa-ios-help" aria-label="Installer Kora sur iPhone">
+    <button
+      class="pwa-install-help__close"
+      type="button"
+      (click)="openInstallHelp()"
+      aria-label="Fermer les instructions"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+    <strong>Installer Kora sur iPhone ou iPad</strong>
+    <ol>
+      <li>Ouvrez Kora dans Safari.</li>
+      <li>Appuyez sur le bouton <strong>Partager</strong>.</li>
+      <li>Choisissez <strong>Sur l’écran d’accueil</strong>.</li>
+      <li>Confirmez avec <strong>Ajouter</strong>.</li>
+    </ol>
+  </aside>
+}

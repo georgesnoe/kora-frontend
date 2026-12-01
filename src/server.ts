@@ -25,6 +25,15 @@ const angularApp = new AngularNodeAppEngine();
  */
 
 /**
+ * Keep service-worker resources fresh so deployed PWA updates are discovered promptly.
+ */
+app.use((req, res, next) => {
+  if (req.path === "/ngsw.json" || req.path === "/ngsw-worker.js" || req.path === "/manifest.webmanifest") {
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  }
+  next();
+});
+/**
  * Serve static files from /browser
  */
 app.use(
